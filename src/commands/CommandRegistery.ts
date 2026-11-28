@@ -1,16 +1,9 @@
 import { Client } from "colyseus";
-import { MyRoomState } from "../rooms/schema/MyRoomState.js";
-import { PlayerCommand } from "./afafaf.js";
 import { Command } from "./Command.js";
 import { MoveCommand } from "./MoveCommand.js";
-import { GameMap } from "../roomdata/GameMap.js";
-import { AttackCommand } from "./AttackCommand.js";
 import { UseItemCommand } from "./UseItemCommand.js";
-import { EquipGearCommand } from "./EquipGearCommand.js";
-import { EquipWeaponCommand } from "./EquipWeaponCommand.js";
 import { PickupCommand } from "./PickupCommand.js";
 import { DropCommand } from "./DropCommand.js";
-import { Playerdata } from "../roomdata/Playerdata.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 export class CommandRegistery
@@ -18,10 +11,7 @@ export class CommandRegistery
     public static commands = new Map<string, Command<any>>([
         //Khai báo command tại đây
   ["move", new MoveCommand("move")],
-  
   ["useItem", new UseItemCommand("useItem")],
-  
- 
   ["pickup",new PickupCommand("pickup")],
   ["drop",new DropCommand("drop")],
   ["useItem",new UseItemCommand("useItem")]
