@@ -40,22 +40,10 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
             this.gamecommandsQueue.pushCommand(client.sessionId,"move",new Movepayload(goal.x,goal.y));
             client.send("move_command_queued");
         }),
-    "attack": validate(GlobalMessages.vector2, (client,target) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"attack",new Target(target.x,target.y));
-            client.send("attack_command_queued");
-        }),
 
-    "useItem": validate(GlobalMessages.index, (client,index) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"useItem",index.index);
+    "useItem": validate(GlobalMessages.useItem, (client,useItem) => {
+            this.gamecommandsQueue.pushCommand(client.sessionId,"useItem",useItem);
             client.send("useItem_command_queued");
-        }),
-    "equipGear": validate(GlobalMessages.id, (client,id) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"equipGear",id.id);
-            client.send("quipGear_command_queued");
-        }),
-    "equipWeapon": validate(GlobalMessages.id, (client,id) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"equipWeapon",id.id);
-            client.send("equipWeeapon_command_queued");
         }),
     "drop": validate(GlobalMessages.index, (client,index) => {
       console.log("drop index: "+index);

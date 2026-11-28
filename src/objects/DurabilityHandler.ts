@@ -4,62 +4,40 @@ import { MyRoomState } from "../rooms/schema/MyRoomState.js";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery.js";
 import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { Player } from "./Player.js";
-import { ItemState } from "../rooms/schema/ItemState.js";
+import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { InventoryEnum } from "../Enums/InventoryEnum.js";
 
 export class DurabilityHandler{
-    public static handleDurability(event:DLEventEnum, playerdata:Player):boolean
+    public static handleGearDurability(event:DLEventEnum, playerdata:Player)
     {
-        console.log("dub event "+ event);
+        if(event!=playerdata.getDlEvents()) return;
+        const gear=playerdata.getGear();
+        if(gear.index==-1||gear.data==nullItemState) return;
+        const itemlogic=ItemLogicRegistery.getItemLogic(gear.data.itemTypeId);
+        gear.data.durability-=itemlogic.durabilityCost;
+        if(gear.data.durability<=0)
+        {
+            itemlogic.onBroken(playerdata,gear.data);
+        }
+        playerdata.updateInventory(gear.index);
         
-        const itemindex=playerdata.getDlEvents()[event];
-        console.log("dub inventory Index: "+itemindex);
-        if(itemindex!=-1) 
-            {
-                const item=playerdata.getInventory()[itemindex];
-                const itemlogic=ItemLogicRegistery.getItemLogic(item.itemTypeId);
-                const durab=item.durability-itemlogic.durabilityCost;
-                if(durab>=0) 
-                    {
-                        if(durab==0) itemlogic.onBroken(playerdata);
-                        item.durability=durab;
-                        playerdata.updateInventory(itemindex);
-                        console.log("dub true");
-                        return true;
-                    }
-                else
-                    {
-                       
-                       itemlogic.onBroken(playerdata);
-                       playerdata.updateInventory(itemindex);
-                        console.log("dub false");
-                       return false;
-                      
-                    } 
-            }
-            console.log("dub false no index");
-        return false;
 
     }
 
     public static handleItemDub(item:ItemState,playerdata:Player,index:InventoryEnum)
     {
 
-        if(--item.durability<=0)
+        const itemlogic=ItemLogicRegistery.getItemLogic(item.itemTypeId);
+        item.durability-=itemlogic.durabilityCost;
+        if(item.durability<=0)
         {
          this.deleteItem(item);
-         
-
-        
         }
         playerdata.updateInventory(index);
 
     }
     private static deleteItem(item:ItemState)
     {
-       item.itemId="none";
-        item.itemTypeId="none";
-        item.category="none"
-        item.durability=0;
+       item=nullItemState;
     }
 }

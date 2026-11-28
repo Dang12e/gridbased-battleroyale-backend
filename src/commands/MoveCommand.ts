@@ -13,7 +13,7 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 export class MoveCommand extends Command<Movepayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: Movepayload): void {
-      console.log(`target: x:${payload.x} y:${payload.y}`);
+      
       const map=blackBoard.map;
        const playerdata=blackBoard.playersdata.get(client.sessionId)
        const player=playerdata.getPlayerState();
@@ -25,16 +25,15 @@ export class MoveCommand extends Command<Movepayload>
           payload.y<0
         ){
           client.send("movement invalid");
-          console.log("1");
+          
           return;
         }
 
         const targetCell=map.getCell(payload.x,payload.y);
-        console.log(targetCell);
         if(!targetCell||targetCell.player_id)
         {
           client.send("movement invalid");
-          console.log("2");
+          
           return
         }
         const curCell=map.getCell(player.x,player.y);
@@ -44,11 +43,11 @@ export class MoveCommand extends Command<Movepayload>
         targetCell.player_id=player.sessionId;
   
   
-        DurabilityHandler.handleDurability(DLEventEnum.move,playerdata);
+        DurabilityHandler.handleGearDurability(DLEventEnum.move,playerdata);
       }
       else
       {
-        console.log('here');
+        
         client.send("movement invalid");
       }
     }

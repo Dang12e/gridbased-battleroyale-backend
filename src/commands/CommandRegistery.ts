@@ -18,10 +18,10 @@ export class CommandRegistery
     public static commands = new Map<string, Command<any>>([
         //Khai báo command tại đây
   ["move", new MoveCommand("move")],
-  ["attack", new AttackCommand("attack")],
+  
   ["useItem", new UseItemCommand("useItem")],
-  ["equipGear",new EquipGearCommand("equipGear")],
-  ["equipWeapon", new EquipWeaponCommand("equipWeapon")],
+  
+ 
   ["pickup",new PickupCommand("pickup")],
   ["drop",new DropCommand("drop")],
   ["useItem",new UseItemCommand("useItem")]

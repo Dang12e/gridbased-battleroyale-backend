@@ -2,8 +2,16 @@
 
 // Định nghĩa các kiểu message dùng chung cho toàn bộ các Room
 import { z } from "zod";
+import { InventoryEnum } from "../../Enums/InventoryEnum.js";
 
 export const GlobalMessages = {
+  useItem:z.object(
+    {
+      x:z.number().int().min(0),
+      y:z.number().int().min(0),
+      index:z.number().int().min(0).max(InventoryEnum.maxValue)
+    }
+  ).strict(),
   index:z.object(
     {
       index:z.number().int().min(0)
