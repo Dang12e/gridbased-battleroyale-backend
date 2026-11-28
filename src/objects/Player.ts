@@ -1,5 +1,5 @@
 import { ArraySchema, MapSchema } from "@colyseus/schema";
-import { ItemState } from "../rooms/schema/ItemState.js";
+import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { Client } from "colyseus";
@@ -12,8 +12,9 @@ export class Player {
         public client:Client,
         private id: string,
         private ap: number,
+        private gear:IGear={data:nullItemState,index:-1},
         private modifiers: Array<number> = new Array<number>(0, 0, 0, 0),
-        private dlEvents: Array<number> = new Array<number>(-1, -1, -1),
+        private dlEvent: number = -1,
         private inventory: Array<ItemState> = new Array<ItemState>(...Array.from({ length: InventoryEnum.length }, () => new ItemState()))
     ) {}
 
@@ -21,7 +22,7 @@ export class Player {
     {
         const item=this.inventory[index]
         this.client.send("inventorychange",{index:index,item:item});
-        console.log(item);
+        
     }
 
     
@@ -49,12 +50,12 @@ export class Player {
         this.modifiers = modifiers;
     }
 
-    public getDlEvents(): Array<number> {
-        return this.dlEvents;
+    public getDlEvents(): number {
+        return this.dlEvent;
     }
 
-    public setDlEvents(dlEvents: Array<number>): void {
-        this.dlEvents = dlEvents;
+    public setDlEvents(dlEvent: number): void {
+        this.dlEvent = dlEvent;
     }
 
     public getInventory(): Array<ItemState> {
@@ -77,6 +78,20 @@ export class Player {
         players.set(this.id, this.playerstate);
         this.playerstate.sessionId=this.id;
     }
+
+    public getGear():IGear
+    {
+        return this.gear;
+    }
+    public setGear(item: IGear)
+    {
+        this.gear=item;
+    }
+}
+
+export interface IGear{
+    data:ItemState,
+    index:number
 }
 
 

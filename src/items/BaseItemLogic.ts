@@ -18,33 +18,27 @@ export abstract class BaseItemLogic<TPayload=any>{
       public maxDurability:number,
       public durabilityLossEvent:DLEventEnum,
       public category:string
-   )
-   {
-
-   }
-
-   public abstract use(client:Client,blackBoard:BlackBoard,payload:TPayload,playerdata:Player):void;
-   public abstract onBroken(playerdata:Player):void;
-   public abstract onEquip(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum,item:ItemState):void;
+   ){}
+   public abstract use(blackBoard:BlackBoard,payload:TPayload,playerdata:Player,item:ItemState):void;
+   public abstract onBroken(playerdata:Player,item:ItemState):void;
    public abstract onDrop(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
-   protected unsubEvent(dlevents:Array<number>)
+   public abstract onPickup(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
+   protected unsubEvent(dlevent:number)
    {
-      dlevents[this.durabilityLossEvent]=-1;
+      dlevent=-1;
 
    }
    protected subEvent(dlevents:Array<number>,inventoryIndex:InventoryEnum)
    {
       dlevents[this.durabilityLossEvent]=inventoryIndex;
-
-      
    }
-   protected toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
+   public toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
    {
      blackBoard.droppedItems.delete(item.itemId);
      playerdata.getInventory()[index]=item;
      playerdata.updateInventory(index);
    }
-   protected drop(index:InventoryEnum,playerdata:Player,blackBoard:BlackBoard)
+   public drop(index:InventoryEnum,playerdata:Player,blackBoard:BlackBoard)
    {
      
      const item=playerdata.getInventory()[index];
@@ -60,10 +54,11 @@ export abstract class BaseItemLogic<TPayload=any>{
      blackBoard.droppedItems.set(item.itemId,temp);
      this.removeRef(item,nullItemState);
      playerdata.updateInventory(index);
+     this.onDrop;
 
 
    }
-   private removeRef(itemslot:ItemState,nullitem:ItemState)
+   protected removeRef(itemslot:ItemState,nullitem:ItemState)
    {
       itemslot.assign(nullitem);
 

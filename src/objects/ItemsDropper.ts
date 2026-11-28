@@ -29,7 +29,7 @@ export class ItemDropper
                 itemstate.durability=itemlogic.maxDurability;
                 itemstate.category=itemlogic.category;
                 droppedItems.set(itemID,itemstate);
-                console.log("item set");
+                
 
                 }
 

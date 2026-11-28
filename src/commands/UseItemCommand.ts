@@ -5,16 +5,18 @@ import { Command } from "./Command.js";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery.js";
 import { Playerdata } from "../roomdata/Playerdata.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { InventoryEnum } from "../Enums/InventoryEnum.js";
 
-export class UseItemCommand extends Command<number>
+export class UseItemCommand extends Command<useItemPayload>
 {
-    public execute(client: Client, blackBoard: BlackBoard, payload: number): void {
+    public execute(client: Client, blackBoard: BlackBoard, payload: useItemPayload): void {
         const playerdata=blackBoard.playersdata.get(client.sessionId);
-       const item=playerdata.getInventory()[payload];
+       const item=playerdata.getInventory()[payload.index];
+       
        if(item&&item.itemId&&item.itemId!="none")
        {
         
-        ItemLogicRegistery.getItemLogic(item.itemTypeId).use(client,blackBoard,payload,playerdata);
+        ItemLogicRegistery.getItemLogic(item.itemTypeId).use(blackBoard,payload,playerdata,item);
        }
        else client.send("invalid item")
     }
@@ -22,5 +24,10 @@ export class UseItemCommand extends Command<number>
     
 
 
+}
+export interface useItemPayload{
+    x:number;
+    y:number;
+    index:InventoryEnum;
 }
 

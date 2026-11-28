@@ -9,10 +9,10 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 export class DropCommand extends Command<number>{
     public execute(client: Client, blackBoard: BlackBoard, payload: number): void {
-        console.log(payload);
+        //onsole.log(payload);
         const playerdata=blackBoard.playersdata.get(client.sessionId);
         const item=playerdata.getInventory()[payload];
-        console.log("item"+item+" "+"item.id: "+ item.itemId);
+        //onsole.log("item"+item+" "+"item.id: "+ item.itemId);
         if(item &&item.itemId&& item.itemId!="none")
         {
             ItemLogicRegistery.getItemLogic(item.itemTypeId).onDrop(playerdata,blackBoard,payload);

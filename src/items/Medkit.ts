@@ -14,25 +14,24 @@ import { Playerdata } from "../roomdata/Playerdata.js";
 
 export class Medkit extends BaseItemLogic<number>
 {
-    public onBroken(playerdata: Player): void {
-        
-    }
-    public use(client: Client, blackBoard: BlackBoard, payload: number): void {
-        const playerdata=blackBoard.playersdata.get(client.sessionId);
+    public use(blackBoard: BlackBoard, payload: number, playerdata: Player, item: ItemState): void {
         const player=playerdata.playerstate;
-        const item=blackBoard.playersdata.get(client.sessionId).getInventory()[payload];
         DurabilityHandler.handleItemDub(item,playerdata,payload);
         let temp= player.hp+this.healValue;
         const maxHp=DefaultPlayerStats.stats[StatsEnum.maxHp];
         if(temp>maxHp) temp=maxHp;
         player.hp=temp;
     }
-    
-    public onEquip(playerdata: Player, blackBoard:BlackBoard, index: InventoryEnum, item: ItemState): void {
-        this.toInventory(item,playerdata,index,blackBoard);
+    public onPickup(playerdata: Player, blackBoard: BlackBoard, index: InventoryEnum): void {
+        
     }
+    public onBroken(playerdata: Player): void {
+        
+    }
+    
+    
     public onDrop(playerdata:Player,blackBoard:BlackBoard, index: InventoryEnum): void {
-        this.drop(index,playerdata,blackBoard);
+        
     }
     
    

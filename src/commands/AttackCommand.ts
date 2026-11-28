@@ -13,18 +13,7 @@ export class AttackCommand extends Command<Target>{
     public execute(client:Client,
           blackBoard:BlackBoard,
           payload:Target): void {
-        const playerdata=blackBoard.playersdata.get(client.sessionId);
-        const weapon=playerdata.getInventory()[InventoryEnum.weapon]
         
-        
-        if(weapon && weapon.itemId!="none"&&DurabilityHandler.handleDurability(DLEventEnum.attack,playerdata))
-        {
-            ItemLogicRegistery.getItemLogic(weapon.itemTypeId).use(client,blackBoard,payload,playerdata);
-            
-        }
-        else{
-            client.send("Invalid weapon or out of ammo");
-        }
     }
     
     
