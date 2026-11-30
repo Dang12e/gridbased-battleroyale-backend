@@ -24,16 +24,19 @@ export class DurabilityHandler{
 
     }
 
-    public static handleItemDub(item:ItemState,playerdata:Player,index:InventoryEnum)
+    public static handleItemDub(item:ItemState,playerdata:Player,index:InventoryEnum):boolean
     {
-
+        if(item.durability<=0) return false;
         const itemlogic=ItemLogicRegistery.getItemLogic(item.itemTypeId);
         item.durability-=itemlogic.durabilityCost;
         if(item.durability<=0)
         {
+         item.durability=0;
+         if(item.category=='consummable')
          this.deleteItem(item);
         }
         playerdata.updateInventory(index);
+        return true;
 
     }
     private static deleteItem(item:ItemState)

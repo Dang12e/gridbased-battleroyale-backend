@@ -33,7 +33,7 @@ export class AK36 extends BaseItemLogic<useItemPayload> implements IWeapon
         {
             DamageApplier.takeDamage(blackBoard.playersdata.get(cell.player_id),this.damage,this.numberOfHit);
         }
-        DurabilityHandler.handleItemDub(item,playerdata,payload.index);
+        if(DurabilityHandler.handleItemDub(item,playerdata,payload.index))
         playerdata.client.send("gun shot");
     }
     public onBroken(playerdata: Player, item: ItemState): void {

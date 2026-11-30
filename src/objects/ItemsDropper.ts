@@ -12,8 +12,8 @@ export class ItemDropper
         const cols=map.width;
         itemrequirements.forEach(itemrequirement=>
             {
-                console.log("requirements: ")
-                console.log(itemrequirement)
+                //onsole.log("requirements: ")
+                //onsole.log(itemrequirement)
                 for(let i=0;i<itemrequirement.quantity;i++)
                 {
                 const r=Math.floor(Math.random()*rows)
