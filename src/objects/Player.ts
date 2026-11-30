@@ -22,6 +22,8 @@ export class Player {
     {
         const item=this.inventory[index]
         this.client.send("inventorychange",{index:index,item:item});
+        console.log("inventory change sent");
+        console.log(item);
         
     }
 

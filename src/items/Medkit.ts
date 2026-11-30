@@ -11,12 +11,19 @@ import { ItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Player } from "../objects/Player.js";
 import { Playerdata } from "../roomdata/Playerdata.js";
+import {useItemPayload } from "../commands/UseItemCommand.js";
 
-export class Medkit extends BaseItemLogic<number>
+export class Medkit extends BaseItemLogic<useItemPayload>
 {
-    public use(blackBoard: BlackBoard, payload: number, playerdata: Player, item: ItemState): void {
+    public use(blackBoard: BlackBoard, payload: useItemPayload, playerdata: Player, item: ItemState): void {
         const player=playerdata.playerstate;
-        DurabilityHandler.handleItemDub(item,playerdata,payload);
+        if(player.hp>=DefaultPlayerStats.stats[StatsEnum.maxHp])
+        {
+            playerdata.client.send('full health');
+            return;
+        }
+        DurabilityHandler.handleItemDub(item,playerdata,payload.index);
+        console.log(item.durability);
         let temp= player.hp+this.healValue;
         const maxHp=DefaultPlayerStats.stats[StatsEnum.maxHp];
         if(temp>maxHp) temp=maxHp;
