@@ -12,10 +12,9 @@ export class DropCommand extends Command<number>{
         //onsole.log(payload);
         const playerdata=blackBoard.playersdata.get(client.sessionId);
         const item=playerdata.getInventory()[payload];
-        //onsole.log("item"+item+" "+"item.id: "+ item.itemId);
         if(item &&item.itemId&& item.itemId!="none")
         {
-            ItemLogicRegistery.getItemLogic(item.itemTypeId).onDrop(playerdata,blackBoard,payload);
+            ItemLogicRegistery.getItemLogic(item.itemTypeId).drop(payload,playerdata,blackBoard);
         }
         else{
             client.send("cant drop")
