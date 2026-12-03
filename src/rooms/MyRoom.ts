@@ -68,7 +68,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     }, 200);
     const itemRequirements:ItemRequirement[]=[
       {type:"Kelvet",quantity:10
-    },{type:"AK36",quantity:10},
+    },{type:"AK67",quantity:10},
   {type:"Medkit",quantity:10}];
   
   ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
