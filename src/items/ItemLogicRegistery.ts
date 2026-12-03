@@ -9,7 +9,7 @@ export class ItemLogicRegistery{
     private static itemLogics:Map<string,BaseItemLogic<any>>=new Map<string,BaseItemLogic<any>>([
         //Khai báo logic Item tại đây
         ["Kelvet",new Gear([new GearStat(StatsEnum.armor,0.25)],"Kelvet",1,20,DLEventEnum.onHit,"gear")],
-        ["AK36",new AK36("AK36",2,30,DLEventEnum.attack,"weapon",3,true,30,2)],
+        ["AK67",new AK36("AK67",2,30,DLEventEnum.attack,"weapon",3,true,30,2)],
         ["Medkit",new Medkit(25,"Medkit",1,10,DLEventEnum.none,"consummable")]
 
     ]);
