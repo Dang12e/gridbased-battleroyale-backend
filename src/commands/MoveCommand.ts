@@ -1,13 +1,10 @@
 import { Client } from "colyseus";
-import { MyRoomState } from "../rooms/schema/MyRoomState.js";
 import { Command } from "./Command.js";
-import { GameMap } from "../roomdata/GameMap.js";
 import { Vector2Helper } from "../helpers/Vector2Helper.js";
 import { StatsEnum } from "../Enums/StatsEnum.js";
 import { DurabilityHandler } from "../objects/DurabilityHandler.js";
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
 import { DefaultPlayerStats } from "../rooms/schema/PlayerState.js";
-import { Playerdata } from "../roomdata/Playerdata.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 export class MoveCommand extends Command<Movepayload>
