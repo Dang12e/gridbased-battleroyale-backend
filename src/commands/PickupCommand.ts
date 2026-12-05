@@ -8,13 +8,13 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 export class PickupCommand extends Command<PickupPayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: PickupPayload): void {
-        
+        console.log(`payload: slot:${payload.index} itemid: ${payload.itemId}`)
         if(payload.index>InventoryEnum.maxValue)
         {
             client.send('item index invalid');
         }
-        const player=blackBoard.players.get(client.sessionId);
-        const playerdata=blackBoard.playersdata.get(client.sessionId);
+        const player=blackBoard.players[client.userData.slotId];
+        const playerdata=blackBoard.playersdata[client.userData.slotId];
         const droppedItems=blackBoard.droppedItems;
         const item=droppedItems.get(payload.itemId);
         
@@ -29,6 +29,7 @@ export class PickupCommand extends Command<PickupPayload>
         }
         else{
             client.send("Invalid Item");
+            
         }
         
         

@@ -1,8 +1,3 @@
-import { Client } from "colyseus";
-import { Target } from "../commands/AttackCommand.js";
-import { GameMap } from "../roomdata/GameMap.js";
-import { MyRoomState } from "../rooms/schema/MyRoomState.js";
-import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { BaseItemLogic } from "./BaseItemLogic.js";
 import { IWeapon } from "./IWeapon.js";
 import { DurabilityHandler } from "../objects/DurabilityHandler.js";
@@ -11,7 +6,6 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { ItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Player } from "../objects/Player.js";
-import { Playerdata } from "../roomdata/Playerdata.js";
 import { useItemPayload } from "../commands/UseItemCommand.js";
 import { DamageApplier } from "../helpers/DamageApplier.js";
 
@@ -20,7 +14,7 @@ import { DamageApplier } from "../helpers/DamageApplier.js";
 export class AK36 extends BaseItemLogic<useItemPayload> implements IWeapon
 {
     public use(blackBoard: BlackBoard, payload: useItemPayload, playerdata: Player, item: ItemState): void {
-        //onsole.log(`target ${payload.x}, ${payload.y}`);
+        console.log(`target ${payload.x}, ${payload.y}`);
         const target = payload;
         const cell = blackBoard.map.getCell(target.x, target.y);
         if(!cell)
@@ -28,10 +22,10 @@ export class AK36 extends BaseItemLogic<useItemPayload> implements IWeapon
             playerdata.client.send("target invalid");
             return;
         }
-        
-        if(cell.player_id)
+        console.log(cell.player_id);
+        if(cell.player_id||cell.player_id===0)
         {
-            DamageApplier.takeDamage(blackBoard.playersdata.get(cell.player_id),this.damage,this.numberOfHit);
+            DamageApplier.takeDamage(blackBoard.playersdata[cell.player_id],this.damage,this.numberOfHit);
         }
         if(DurabilityHandler.handleItemDub(item,playerdata,payload.index))
         playerdata.client.send("gun shot");

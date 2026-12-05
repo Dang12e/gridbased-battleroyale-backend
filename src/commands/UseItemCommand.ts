@@ -10,7 +10,7 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 export class UseItemCommand extends Command<useItemPayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: useItemPayload): void {
-        const playerdata=blackBoard.playersdata.get(client.sessionId);
+        const playerdata=blackBoard.playersdata[client.userData.slotId];
        const item=playerdata.getInventory()[payload.index];
        
        if(item&&item.itemId&&item.itemId!="none")

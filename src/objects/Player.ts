@@ -3,6 +3,8 @@ import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { Client } from "colyseus";
+import { CommandRegistery } from "../commands/CommandRegistery.js";
+import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 
 export class Player {
@@ -10,8 +12,9 @@ export class Player {
 
     constructor(
         public client:Client,
-        private id: string,
+        public Id: number,
         private ap: number,
+        public commandBuffer: Array<TempCommand<any>>=new Array<TempCommand<any>>(),
         private gear:IGear={data:nullItemState,index:-1},
         private modifiers: Array<number> = new Array<number>(0, 0, 0, 0),
         private dlEvent: number = -1,
@@ -22,17 +25,11 @@ export class Player {
     {
         const item=this.inventory[index]
         this.client.send("inventorychange",{index:index,item:item});
+        console.log("inventory change sent");
+        console.log(item);
         
     }
 
-    
-    public getId(): string {
-        return this.id;
-    }
-
-    public setId(id: string): void {
-        this.id = id;
-    }
 
     public getAp(): number {
         return this.ap;
@@ -74,9 +71,11 @@ export class Player {
         this.playerstate = playerstate;
     }
 
-    public instantiate(players: MapSchema<PlayerState>) {
-        players.set(this.id, this.playerstate);
-        this.playerstate.sessionId=this.id;
+    public instantiate(playersdata: Array<Player>, players: ArraySchema<PlayerState>, client :Client) {
+        playersdata.push(this);
+        players.push(this.playerstate);
+        client.userData={slotId: this.Id} satisfies SlotId;
+        this.playerstate.sessionId=this.client.sessionId;
     }
 
     public getGear():IGear
@@ -87,11 +86,34 @@ export class Player {
     {
         this.gear=item;
     }
+
+    public update(blackBoard: BlackBoard)
+    {
+        const command=this.commandBuffer.pop();
+        if(command)
+        {
+        CommandRegistery.exacuteCommand(command.command_id,this.client,blackBoard,command.payload);
+        console.log(`command queued: id: ${command.command_id} payload:${command.payload}`)
+        }
+    }
+
+    public pushCommand<TPayload>(command:TempCommand<TPayload>)
+    {
+        this.commandBuffer.push(command);
+    }
 }
 
 export interface IGear{
     data:ItemState,
     index:number
+}
+
+export interface SlotId{
+    slotId: number;
+}
+export interface TempCommand<TPayload>{
+    command_id:string,
+    payload: TPayload
 }
 
 

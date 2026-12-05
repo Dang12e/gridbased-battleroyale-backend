@@ -1,10 +1,9 @@
 
-import { Player } from "./Player.js";
 
 export class Cell {
 
    
-    constructor(public player_id:string,
+    constructor(public player_id:number,
     public itemIds :string[])
     {
        

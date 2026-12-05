@@ -9,8 +9,10 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 export class DropCommand extends Command<number>{
     public execute(client: Client, blackBoard: BlackBoard, payload: number): void {
-        //onsole.log(payload);
-        const playerdata=blackBoard.playersdata.get(client.sessionId);
+        console.log(`payload ${payload}`);
+        const index=Number(payload);
+        console.log('index '+ index);
+        const playerdata=blackBoard.playersdata[client.userData.slotId];
         const item=playerdata.getInventory()[payload];
         if(item &&item.itemId&& item.itemId!="none")
         {
