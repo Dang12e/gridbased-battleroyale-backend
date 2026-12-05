@@ -1,7 +1,4 @@
-import { Client } from "colyseus";
-import { GameMap } from "../roomdata/GameMap.js";
-import { MyRoomState } from "../rooms/schema/MyRoomState.js";
-import { DefaultPlayerStats, PlayerState } from "../rooms/schema/PlayerState.js";
+import { DefaultPlayerStats } from "../rooms/schema/PlayerState.js";
 import { BaseItemLogic } from "./BaseItemLogic.js";
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
 import { StatsEnum } from "../Enums/StatsEnum.js";
@@ -10,7 +7,6 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { ItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Player } from "../objects/Player.js";
-import { Playerdata } from "../roomdata/Playerdata.js";
 import {useItemPayload } from "../commands/UseItemCommand.js";
 
 export class Medkit extends BaseItemLogic<useItemPayload>

@@ -15,7 +15,7 @@ export class MoveCommand extends Command<Movepayload>
     public execute(client: Client, blackBoard: BlackBoard, payload: Movepayload): void {
       
       const map=blackBoard.map;
-       const playerdata=blackBoard.playersdata.get(client.sessionId)
+       const playerdata=blackBoard.playersdata[client.userData.slotId];//dễ lỗi 
        const player=playerdata.getPlayerState();
       if(Vector2Helper.isInRange(player.x,player.y,payload.x,payload.y,DefaultPlayerStats.stats[StatsEnum.speed]))
       {
@@ -40,7 +40,8 @@ export class MoveCommand extends Command<Movepayload>
         curCell.player_id=null;
         player.x=payload.x;
         player.y=payload.y;
-        targetCell.player_id=player.sessionId;
+        targetCell.player_id=playerdata.Id;
+        console.log(`move to cell x:${payload.x} y:${payload.y} player_id: ${targetCell.player_id}`)
   
   
         DurabilityHandler.handleGearDurability(DLEventEnum.move,playerdata);

@@ -1,13 +1,10 @@
 import { Room, Client, CloseCode, validate } from "colyseus";
 import { MyRoomState } from "./schema/MyRoomState.js";
 import { Player } from "../objects/Player.js";
-import { GameMap } from "../roomdata/GameMap.js";
-import { MapSchema, StateView } from "@colyseus/schema";
+import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState } from "./schema/ItemState.js";
 import { PlayerState } from "./schema/PlayerState.js";
-import { GameCommandQueue } from "../roomdata/GameCommandQueue.js";
 import { Movepayload } from "../commands/MoveCommand.js";
-import { Target } from "../commands/AttackCommand.js";
 import { PickupPayload } from "../commands/PickupCommand.js";
 import { GlobalMessages } from "./schema/Messageschema.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
@@ -18,14 +15,13 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   maxClients = 4;
   state = new MyRoomState({
    droppedItems: new MapSchema<ItemState>(),
-   players: new MapSchema<PlayerState>()
+   players: new ArraySchema<PlayerState>()
   });
   
   
   private blackBoard: BlackBoard;
 
 
-  private gamecommandsQueue: GameCommandQueue=new GameCommandQueue();
 
 
 
@@ -37,21 +33,29 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     //thêm lệnh tại đây
     
    "move": validate(GlobalMessages.vector2, (client,goal) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"move",new Movepayload(goal.x,goal.y));
+            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
+              {command_id: 'move',payload:new Movepayload(goal.x,goal.y)}
+            );
             client.send("move_command_queued");
         }),
 
     "useItem": validate(GlobalMessages.useItem, (client,useItem) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"useItem",useItem);
+            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
+              {command_id:"useItem",payload:useItem}
+            );
             client.send("useItem_command_queued");
         }),
     "drop": validate(GlobalMessages.index, (client,index) => {
-      console.log("drop index: "+index);
-            this.gamecommandsQueue.pushCommand(client.sessionId,"drop",index.index);
+      console.log("drop index: "+index.index);
+            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
+              {command_id:"drop",payload:index.index}
+            );
             client.send("drop_command_queued");
         }),
     "pickup": validate(GlobalMessages.pickup, (client,pickup) => {
-            this.gamecommandsQueue.pushCommand(client.sessionId,"pickup",new PickupPayload(pickup.index,pickup.id));
+            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
+              {command_id:"pickup",payload:new PickupPayload(pickup.index,pickup.id)}
+            );
             client.send("pickup_command_queued");
         })
     
@@ -78,29 +82,26 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   }
 
   update(){
-        this.executeCommand();
+        this.updatePlayers();
       
   }
 
   onJoin(client: Client, options: any) {
     console.log(`Client kết nối: ${client.sessionId}`);
-    this.blackBoard.clientMap.set(client.sessionId,client);
-    const playerdata=new Player(client,client.sessionId,0);
-    playerdata.instantiate(this.blackBoard.players);
+    const playerdata=new Player(client,this.blackBoard.playersdata.length,0);
+    
+    playerdata.instantiate(this.blackBoard.playersdata,this.blackBoard.players,client);
     playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width);
-    playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.height);
+    playerdata.playerstate.y=Math.floor(Math.random()*this.blackBoard.map.height);
     console.log(this.blackBoard.map.height);
-    this.blackBoard.playersdata.set(playerdata.getId(),playerdata);
-    client.send("welcome", { message: "Chào mừng bạn vào game!", sessionId: playerdata.getId() });
-    if(this.clients.length>=this.maxClients)
-    {
-        this.ActivateGamePhase();
-    }
+    this.blackBoard.playersdata.push(playerdata);
+    client.send("welcome", { message: "Chào mừng bạn vào game!" });
+    
     
   }
 
   onLeave(client: Client, code: CloseCode) {
-    this.state.players.delete(client.sessionId);
+    
     console.log(client.sessionId, "left!", code);
   }
 
@@ -111,20 +112,19 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     console.log("room", this.roomId, "disposing...");
   }
 
-  executeCommand()
+ 
+  private updatePlayers()
   {
-      this.gamecommandsQueue.executeCommands(this.blackBoard);
-      
+    this.blackBoard.playersdata.forEach(p=>{
+      p.update(this.blackBoard);
+    })
   }
 
   public findClientByID(sessionID: string):Client
   {
     return this.clients.find(client=>{client.sessionId==sessionID});
   }
-  private ActivateGamePhase()
-  {
-
-  }
+  
 
 }
 
