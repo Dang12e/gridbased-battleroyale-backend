@@ -1,3 +1,6 @@
+import { BlackBoard } from "../../roomdata/BlackBoard.js";
+import { ItemState } from "../../rooms/schema/ItemState.js";
+import { Player } from "../Player.js";
 
 
 export class StateMachine{
@@ -10,20 +13,37 @@ export class StateMachine{
 
     public changeState(newState: State)
     {
-        this.currentState.Exit(this.context);
+        this.currentState.Exit(this.context,this);
         this.currentState=newState;
-        this.currentState.Enter(this.context);
+        this.currentState.Enter(this.context,this);
+
+    }
+    public exitState()
+    {
+        this.currentState.Exit(this.context,this);
+        this.currentState=this.defaultState;
+        this.currentState.Enter(this.context,this);
+
+    }
+    public upadate()
+    {
+        this.currentState.Update(this.context,this);
 
     }
 }
 
 export abstract class State{
-  public abstract Enter(context:Context):void;
-  public abstract Enter(context: Context):void;
-  public abstract Exit(context: Context):void;
+  public abstract Update(context:Context,stateMachine: StateMachine):void;
+  public abstract Enter(context: Context,stateMachine: StateMachine):void;
+  public abstract Exit(context: Context,stateMachine: StateMachine):void;
 }
 export interface Context{
    target: Target
+   playerdata:Player
+   timer:number
+   selectedItem:ItemState
+   blackBoard:BlackBoard
+   selectedSlotId:number
    
 }
 export interface Target{

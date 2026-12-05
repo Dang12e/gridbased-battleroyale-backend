@@ -53,10 +53,7 @@ export class MoveCommand extends Command<Movepayload>
       }
     }
     
-    constructor(id:string)
-    {
-        super(id);
-    }
+    
  
 }
 export class Movepayload{

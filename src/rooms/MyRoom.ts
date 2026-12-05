@@ -9,6 +9,7 @@ import { PickupPayload } from "../commands/PickupCommand.js";
 import { GlobalMessages } from "./schema/Messageschema.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { ItemDropper, ItemRequirement } from "../objects/ItemsDropper.js";
+import { ActiveObjectsManager } from "../objects/InteractiveObjects/ActiveObjectsManager.js";
 type MessageHandler = (client: Client, data: any) => void;
 export class MyRoom extends Room<{ state: MyRoomState }> {
   testitemid:number;
@@ -20,6 +21,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   
   
   private blackBoard: BlackBoard;
+  private objsManager: ActiveObjectsManager;
 
 
 
@@ -65,7 +67,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
 
   onCreate(options: any) {
     this.blackBoard=new BlackBoard(this.state.players,this.state.droppedItems);
-    
+    this.objsManager=new ActiveObjectsManager();
     this.patchRate = 200;
     this.clock.setInterval(() => {
       this.update();
@@ -83,6 +85,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
 
   update(){
         this.updatePlayers();
+        this.objsManager.update(this.blackBoard);
       
   }
 
