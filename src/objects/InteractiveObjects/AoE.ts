@@ -11,16 +11,31 @@ export class AoE extends BaseObject<AoEData>{
     }
     
     public update(blackBoard: BlackBoard): void {
-        if(--this.timer<=0) return;
-        else{
-          this.cells.forEach((cell)=>
+        if(this.timer>0)
         {
-           if(cell.player_id) DamageApplier.takeDamage(blackBoard.playersdata[cell.player_id],this.data.damage,1);
-        })
-        if(--this.data.numberofHit>0)
-        {
-             this.timer=this.data.hitTimeGap;
+            this.timer--;
+            if(this.timer>0) return;
         }
+        if(this.data.numberofHit<=0)
+        {
+            blackBoard.activeObjectsManager?.remove(this,blackBoard);
+            return;
+        }
+        this.cells.forEach((cell)=>
+        {
+            if(cell.player_id!==null&&blackBoard.playersdata[cell.player_id])
+            {
+                DamageApplier.takeDamage(blackBoard.playersdata[cell.player_id],this.data.damage,1);
+            }
+        });
+        this.data.numberofHit--;
+        if(this.data.numberofHit>0)
+        {
+            this.timer=this.data.hitTimeGap;
+        }
+        else
+        {
+            blackBoard.activeObjectsManager?.remove(this,blackBoard);
         }
     }
     public onDestroyed(blackBoard: BlackBoard): void {

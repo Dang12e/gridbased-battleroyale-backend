@@ -6,46 +6,34 @@ import { DurabilityHandler } from "../objects/DurabilityHandler.js";
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
 import { DefaultPlayerStats } from "../rooms/schema/PlayerState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { MoveState } from "../objects/StateMachine.ts/MoveState.js";
 
 export class MoveCommand extends Command<Movepayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: Movepayload): void {
-      
       const map=blackBoard.map;
-       const playerdata=blackBoard.playersdata[client.userData.slotId];//dễ lỗi 
-       const player=playerdata.getPlayerState();
-      if(Vector2Helper.isInRange(player.x,player.y,payload.x,payload.y,DefaultPlayerStats.stats[StatsEnum.speed]))
+      const playerdata=blackBoard.playersdata[client.userData.slotId];
+      const player=playerdata.getPlayerState();
+      const targetCell=map.getCell(payload.x,payload.y);
+      const speedModifier=playerdata.getModifiers()[StatsEnum.speed];
+      if(
+        targetCell&&
+        Vector2Helper.isInRange(player.x,player.y,payload.x,payload.y,DefaultPlayerStats.stats[StatsEnum.speed]+speedModifier)
+      )
       {
-        if(payload.x>map.width&&
-          payload.x<0 &&
-          payload.y>map.height&&
-          payload.y<0
-        ){
-          client.send("movement invalid");
-          
-          return;
-        }
-
-        const targetCell=map.getCell(payload.x,payload.y);
-        if(!targetCell||targetCell.player_id)
+        if(targetCell.player_id!==null&&targetCell.player_id!==playerdata.Id)
         {
           client.send("movement invalid");
-          
-          return
+          return;
         }
-        const curCell=map.getCell(player.x,player.y);
-        curCell.player_id=null;
-        player.x=payload.x;
-        player.y=payload.y;
-        targetCell.player_id=playerdata.Id;
-        console.log(`move to cell x:${payload.x} y:${payload.y} player_id: ${targetCell.player_id}`)
-  
-  
-        DurabilityHandler.handleGearDurability(DLEventEnum.move,playerdata);
+        const stateMachine=playerdata.getStateMachine(blackBoard);
+        stateMachine.changeState(new MoveState(),{
+          ...stateMachine.getContext(),
+          target:{x:payload.x,y:payload.y}
+        });
       }
       else
       {
-        
         client.send("movement invalid");
       }
     }

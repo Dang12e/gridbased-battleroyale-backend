@@ -7,28 +7,33 @@ import { ItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Player } from "../objects/Player.js";
 import { useItemPayload } from "../commands/UseItemCommand.js";
-import { DamageApplier } from "../helpers/DamageApplier.js";
 
 
 
 export class AK36 extends BaseItemLogic<useItemPayload> implements IWeapon
 {
     public use(blackBoard: BlackBoard, payload: useItemPayload, playerdata: Player, item: ItemState): void {
-        console.log(`target ${payload.x}, ${payload.y}`);
-        const target = payload;
-        const cell = blackBoard.map.getCell(target.x, target.y);
+        const cell = blackBoard.map.getCell(payload.x, payload.y);
         if(!cell)
         {
             playerdata.client.send("target invalid");
             return;
         }
-        console.log(cell.player_id);
-        if(cell.player_id||cell.player_id===0)
+        const objectsManager=blackBoard.activeObjectsManager;
+        if(!objectsManager)
         {
-            DamageApplier.takeDamage(blackBoard.playersdata[cell.player_id],this.damage,this.numberOfHit);
+            throw new Error("Active objects manager is not available.");
         }
         if(DurabilityHandler.handleItemDub(item,playerdata,payload.index))
-        playerdata.client.send("gun shot");
+        {
+            objectsManager.spawnBullet(
+                playerdata.client,
+                payload.x,
+                payload.y,
+                {travelTime:1,damage:this.damage,armorDamage:0,numberofHit:this.numberOfHit},
+                blackBoard
+            );
+        }
     }
     public onBroken(playerdata: Player, item: ItemState): void {
         

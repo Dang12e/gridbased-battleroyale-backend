@@ -6,21 +6,24 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery.js";
 import { Playerdata } from "../roomdata/Playerdata.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { DropState } from "../objects/StateMachine.ts/DropState.js";
 
 export class DropCommand extends Command<number>{
     public execute(client: Client, blackBoard: BlackBoard, payload: number): void {
-        console.log(`payload ${payload}`);
         const index=Number(payload);
-        console.log('index '+ index);
         const playerdata=blackBoard.playersdata[client.userData.slotId];
-        const item=playerdata.getInventory()[payload];
-        if(item &&item.itemId&& item.itemId!="none")
+        const item=playerdata.getInventory()[index];
+        if(index<InventoryEnum.weapon||index>InventoryEnum.maxValue||!item||!item.itemId||item.itemId==="none")
         {
-            ItemLogicRegistery.getItemLogic(item.itemTypeId).drop(payload,playerdata,blackBoard);
+            client.send("cant drop");
+            return;
         }
-        else{
-            client.send("cant drop")
-        }
+        const stateMachine=playerdata.getStateMachine(blackBoard);
+        stateMachine.changeState(new DropState(),{
+            ...stateMachine.getContext(),
+            selectedItem:item,
+            selectedSlotId:index
+        });
     }
    
 

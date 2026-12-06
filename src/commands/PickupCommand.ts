@@ -4,28 +4,28 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery.js";
 
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { PickupState } from "../objects/StateMachine.ts/PickupState.js";
 
 export class PickupCommand extends Command<PickupPayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: PickupPayload): void {
         console.log(`payload: slot:${payload.index} itemid: ${payload.itemId}`)
-        if(payload.index>InventoryEnum.maxValue)
+        if(payload.index<InventoryEnum.weapon||payload.index>InventoryEnum.maxValue)
         {
             client.send('item index invalid');
+            return;
         }
         const player=blackBoard.players[client.userData.slotId];
-        const playerdata=blackBoard.playersdata[client.userData.slotId];
-        const droppedItems=blackBoard.droppedItems;
-        const item=droppedItems.get(payload.itemId);
-        
-        if(item && (item.x==player.x&&item.y==player.y))
+        const item=blackBoard.droppedItems.get(payload.itemId);
+        if(item && item.x===player.x&&item.y===player.y)
         {
-            
-            const inventory=playerdata.getInventory();
-            const drop=inventory[payload.index];
-            if(drop&&drop.itemId&& drop.itemTypeId!="none") ItemLogicRegistery.getItemLogic(drop.itemTypeId).drop(payload.index,playerdata,blackBoard)
-            ItemLogicRegistery.getItemLogic(item.itemTypeId).toInventory(item,playerdata,payload.index,blackBoard);
-
+            const playerdata=blackBoard.playersdata[client.userData.slotId];
+            const stateMachine=playerdata.getStateMachine(blackBoard);
+            stateMachine.changeState(new PickupState(),{
+                ...stateMachine.getContext(),
+                selectedItem:item,
+                selectedSlotId:payload.index
+            });
         }
         else{
             client.send("Invalid Item");

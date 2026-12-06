@@ -68,6 +68,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   onCreate(options: any) {
     this.blackBoard=new BlackBoard(this.state.players,this.state.droppedItems);
     this.objsManager=new ActiveObjectsManager();
+    this.blackBoard.activeObjectsManager=this.objsManager;
     this.patchRate = 200;
     this.clock.setInterval(() => {
       this.update();
@@ -75,7 +76,8 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     const itemRequirements:ItemRequirement[]=[
       {type:"Kelvet",quantity:10
     },{type:"AK67",quantity:10},
-  {type:"Medkit",quantity:10}];
+  {type:"Medkit",quantity:10},
+{type:"Grenade",quantity:10}];
   
   ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
  
@@ -96,6 +98,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     playerdata.instantiate(this.blackBoard.playersdata,this.blackBoard.players,client);
     playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width);
     playerdata.playerstate.y=Math.floor(Math.random()*this.blackBoard.map.height);
+    this.blackBoard.map.getCell(playerdata.playerstate.x,playerdata.playerstate.y).player_id=playerdata.Id;
     console.log(this.blackBoard.map.height);
     this.blackBoard.playersdata.push(playerdata);
     client.send("welcome", { message: "Chào mừng bạn vào game!" });

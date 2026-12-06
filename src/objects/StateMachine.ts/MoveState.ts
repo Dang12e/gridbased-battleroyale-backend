@@ -1,17 +1,40 @@
 import { Context, State, StateMachine } from "./StateMachine.js";
+import { DurabilityHandler } from "../DurabilityHandler.js";
+import { DLEventEnum } from "../../Enums/DLEventEnum.js";
 
 export class MoveState extends State{
     public Update(context: Context,stateMachine:StateMachine): void {
+        if(--context.timer>0) return;
         const player= context.playerdata.playerstate;
         const target=context.target;
+        if(player.x===target.x&&player.y===target.y)
+        {
+            stateMachine.exitState();
+            return;
+        }
         const {x,y}=this.getNextStep4Dir(player.x,player.y,target.x,target.y);
-        if(x==player.x,y==player.y) stateMachine.exitState();
+         console.log(`old pos: x${player.x}, y: ${player.y}`);
+        console.log(`new pos: x${x}, y: ${y}`);
+        const targetCell=context.blackBoard.map.getCell(x,y);
+        if(!targetCell||(targetCell.player_id!==null&&targetCell.player_id!==context.playerdata.Id))
+        {
+            context.playerdata.client.send("movement invalid");
+            stateMachine.exitState();
+            return;
+        }
+        const currentCell=context.blackBoard.map.getCell(player.x,player.y);
+        if(currentCell?.player_id===context.playerdata.Id) currentCell.player_id=null;
         player.x=x;
         player.y=y;
+        targetCell.player_id=context.playerdata.Id;
         context.playerdata.client.send('move',{x,y});
+        DurabilityHandler.handleGearDurability(DLEventEnum.move,context.playerdata);
+        context.timer=3;
+        if(x===target.x&&y===target.y) stateMachine.exitState();
     }
     public Enter(context: Context,stateMachine:StateMachine): void {
        context.playerdata.client.send('move_entered');
+       context.timer=3;
     }
     public Exit(context: Context,stateMachine:StateMachine): void {
         context.playerdata.client.send('move_exited');

@@ -11,9 +11,10 @@ export class StateMachine{
         private context: Context
     ){}
 
-    public changeState(newState: State)
+    public changeState(newState: State, context: Context = this.context)
     {
         this.currentState.Exit(this.context,this);
+        this.context=context;
         this.currentState=newState;
         this.currentState.Enter(this.context,this);
 
@@ -25,10 +26,15 @@ export class StateMachine{
         this.currentState.Enter(this.context,this);
 
     }
-    public upadate()
+    public update()
     {
         this.currentState.Update(this.context,this);
 
+    }
+
+    public getContext(): Context
+    {
+        return this.context;
     }
 }
 

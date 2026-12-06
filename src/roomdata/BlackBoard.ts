@@ -4,6 +4,7 @@ import { GameMap } from "./GameMap.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { ItemState } from "../rooms/schema/ItemState.js";
+import type { ActiveObjectsManager } from "../objects/InteractiveObjects/ActiveObjectsManager.js";
 
 export class BlackBoard
 {
@@ -18,4 +19,6 @@ export class BlackBoard
         
 
     }
+
+    public activeObjectsManager?: ActiveObjectsManager;
 }

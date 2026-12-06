@@ -5,10 +5,13 @@ import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { Client } from "colyseus";
 import { CommandRegistery } from "../commands/CommandRegistery.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { Context, StateMachine } from "./StateMachine.ts/StateMachine.js";
+import { IdleState } from "./StateMachine.ts/IdleState.js";
 
 
 export class Player {
     public playerstate: PlayerState = new PlayerState();
+    private stateMachine: StateMachine | null = null;
 
     constructor(
         public client:Client,
@@ -89,17 +92,37 @@ export class Player {
 
     public update(blackBoard: BlackBoard)
     {
-        const command=this.commandBuffer.pop();
+        const stateMachine=this.getStateMachine(blackBoard);
+        const command=this.commandBuffer.shift();
         if(command)
         {
         CommandRegistery.exacuteCommand(command.command_id,this.client,blackBoard,command.payload);
         console.log(`command queued: id: ${command.command_id} payload:${command.payload}`)
         }
+        stateMachine.update();
     }
 
     public pushCommand<TPayload>(command:TempCommand<TPayload>)
     {
         this.commandBuffer.push(command);
+    }
+
+    public getStateMachine(blackBoard: BlackBoard): StateMachine
+    {
+        if(!this.stateMachine)
+        {
+            const idleState=new IdleState();
+            const context: Context={
+                target:{x:this.playerstate.x,y:this.playerstate.y},
+                playerdata:this,
+                timer:0,
+                selectedItem:nullItemState,
+                blackBoard,
+                selectedSlotId:-1
+            };
+            this.stateMachine=new StateMachine(idleState,idleState,context);
+        }
+        return this.stateMachine;
     }
 }
 

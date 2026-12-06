@@ -14,7 +14,6 @@ export class CommandRegistery
   ["useItem", new UseItemCommand("useItem")],
   ["pickup",new PickupCommand("pickup")],
   ["drop",new DropCommand("drop")],
-  ["useItem",new UseItemCommand("useItem")]
 
     ]);
   constructor()
@@ -26,6 +25,10 @@ export class CommandRegistery
           payload:TPayload)
     {
         const command= this.commands.get(command_id);
+        if(!command)
+        {
+            throw new Error(`Command "${command_id}" is not registered.`);
+        }
         command.execute(client,blackBoard,payload);
     }
 }
