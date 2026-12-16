@@ -1,58 +1,72 @@
 import { Context, State, StateMachine } from "./StateMachine.js";
-import { DurabilityHandler } from "../DurabilityHandler.js";
-import { DLEventEnum } from "../../Enums/DLEventEnum.js";
+import { DefaultPlayerStats } from "../../rooms/schema/PlayerState.js";
+import { StatsEnum } from "../../Enums/StatsEnum.js";
+import { InputBuffer } from "../Player.js";
+import { ActionEnum } from "../../Enums/ActionEnum.js";
+import { UsteItemState } from "./UseItemState.js";
+import { IdleState } from "./IdleState.js";
+import { Run } from "./Run.js";
 
-export class MoveState extends State{
-    public Update(context: Context,stateMachine:StateMachine): void {
-        if(--context.timer>0) return;
-        const player= context.playerdata.playerstate;
-        const target=context.target;
-        if(player.x===target.x&&player.y===target.y)
+interface Position {
+    x: number;
+    y: number;
+}
+
+export interface PlayerMoveStep {
+    sessionId: string;
+    from: Position;
+    to: Position;
+    durationMs: number;
+}
+
+export interface PlayerMoveStepCancelled {
+    sessionId: string;
+    position: Position;
+    durationMs: number;
+}
+
+export class MoveState extends State {
+    public handleTransition(context: Context, stateMachine: StateMachine): void {
+        switch(context.input.action)
         {
-            stateMachine.exitState();
-            return;
+            case ActionEnum.idle: {stateMachine.changeState(IdleState.instance);break;};
+            case ActionEnum.useItem: {stateMachine.changeState(UsteItemState.instance);break;};
+            case ActionEnum.run: {stateMachine.changeState(Run.instance);break;};
+            default: break;
         }
-        const {x,y}=this.getNextStep4Dir(player.x,player.y,target.x,target.y);
-         console.log(`old pos: x${player.x}, y: ${player.y}`);
-        console.log(`new pos: x${x}, y: ${y}`);
-        const targetCell=context.blackBoard.map.getCell(x,y);
-        if(!targetCell||(targetCell.player_id!==null&&targetCell.player_id!==context.playerdata.Id))
-        {
-            context.playerdata.client.send("movement invalid");
-            stateMachine.exitState();
-            return;
-        }
-        const currentCell=context.blackBoard.map.getCell(player.x,player.y);
-        if(currentCell?.player_id===context.playerdata.Id) currentCell.player_id=null;
-        player.x=x;
-        player.y=y;
-        targetCell.player_id=context.playerdata.Id;
-        context.playerdata.client.send('move',{x,y});
-        DurabilityHandler.handleGearDurability(DLEventEnum.move,context.playerdata);
-        context.timer=3;
-        if(x===target.x&&y===target.y) stateMachine.exitState();
     }
-    public Enter(context: Context,stateMachine:StateMachine): void {
-       context.playerdata.client.send('move_entered');
-       context.timer=3;
-    }
-    public Exit(context: Context,stateMachine:StateMachine): void {
-        context.playerdata.client.send('move_exited');
+    public static readonly instance = new MoveState(1);
+
+   
+    public Update(context: Context, stateMachine: StateMachine,delta:number): void {
+     const input=context.input;
+     const playerdata=context.playerdata;
+     const speed=DefaultPlayerStats.stats[StatsEnum.speed]+playerdata.getModifiers()[StatsEnum.speed];
+     this.movePlayer(context,speed,delta,input);
     }
 
-    public getNextStep4Dir(x1: number, y1: number, x2: number, y2: number): { x: number, y: number } {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
+    public Enter(context: Context, _stateMachine: StateMachine): void {
+        context.playerdata.client.send("state_entered:move");
+        
+    }
 
-    if (dx === 0 && dy === 0) return { x: x1, y: y1 };
+    public Exit(context: Context, _stateMachine: StateMachine): void {
+        context.playerdata.client.send("state_exited:move");
+    }
+    private movePlayer(context: Context, speed:number, delta:number,input:InputBuffer)
+    {
+        const player = context.playerdata.playerstate;
+        const fromX = player.x;
+        const fromY = player.y;
+        player.x += input.move_x*speed*delta;
+        player.y += input.move_y*speed*delta;
+        context.blackBoard.map.updatePlayerCell(context.playerdata.Id, fromX, fromY, player.x, player.y);
+    }
+    
 
     
-    if (Math.abs(dx) >= Math.abs(dy)) {
-        return { x: x1 + Math.sign(dx), y: y1 };
-    } else {
-        return { x: x1, y: y1 + Math.sign(dy) };
-    }
-}
-   
+
+    
+
     
 }

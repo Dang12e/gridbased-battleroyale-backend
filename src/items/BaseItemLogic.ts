@@ -3,17 +3,19 @@ import { DLEventEnum } from "../Enums/DLEventEnum.js";
 import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Player } from "../objects/Player.js";
+import { Context, StateMachine } from "../objects/StateMachine.ts/StateMachine.js";
 
-export abstract class BaseItemLogic<TPayload=any>{
+export abstract class BaseItemLogic{
 
 
    constructor(public id:string,
-      public durabilityCost:number,
-      public maxDurability:number,
-      public durabilityLossEvent:DLEventEnum,
-      public category:string
+      public readonly durabilityCost:number,
+      public readonly maxDurability:number,
+      public readonly durabilityLossEvent:DLEventEnum,
+      public readonly category:string,
+      public readonly timeLine:Timeline
    ){}
-   public abstract use(blackBoard:BlackBoard,payload:TPayload,playerdata:Player,item:ItemState):void;
+   public abstract use(context:Context,item:ItemState):void;
    public abstract onBroken(playerdata:Player,item:ItemState):void;
    public abstract onDrop(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
    public abstract onPickup(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
@@ -22,17 +24,17 @@ export abstract class BaseItemLogic<TPayload=any>{
       dlevent=-1;
 
    }
-   protected subEvent(dlevents:Array<number>,inventoryIndex:InventoryEnum)
+   protected subEvent(dlevent:number)
    {
-      dlevents[this.durabilityLossEvent]=inventoryIndex;
+      dlevent=this.durabilityLossEvent;
    }
-   public toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
+   public static toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
    {
      blackBoard.droppedItems.delete(item.itemId);
      playerdata.getInventory()[index]=item;
      playerdata.updateInventory(index);
    }
-   public drop(index:InventoryEnum,playerdata:Player,blackBoard:BlackBoard)
+   public static drop(index:InventoryEnum,playerdata:Player,blackBoard:BlackBoard)
    {
      
      const item=playerdata.getInventory()[index];
@@ -48,11 +50,11 @@ export abstract class BaseItemLogic<TPayload=any>{
      blackBoard.droppedItems.set(item.itemId,temp);
      this.removeRef(item,nullItemState);
      playerdata.updateInventory(index);
-     this.onDrop;
+     
 
 
    }
-   protected removeRef(itemslot:ItemState,nullitem:ItemState)
+   protected static removeRef(itemslot:ItemState,nullitem:ItemState)
    {
       itemslot.assign(nullitem);
 
@@ -60,4 +62,10 @@ export abstract class BaseItemLogic<TPayload=any>{
 
    
   
+}
+
+export interface Timeline
+{
+   active:number,
+   end:number,
 }

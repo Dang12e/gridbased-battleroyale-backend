@@ -13,8 +13,7 @@ export class GameMap {
         for (let y = 0; y < height; y++) {
             this.grid[y] = [];
             for (let x = 0; x < width; x++) {
-                
-                this.grid[y][x] = new Cell(null,new Array<string>());
+                this.grid[y][x] = new Cell();
             }
         }
     }
@@ -27,5 +26,25 @@ export class GameMap {
             return null;
         }
         return this.grid[y][x];
+    }
+    public getCellbyPos(x: number, y: number): Cell | null {
+        return this.getCell(Math.floor(x), Math.floor(y));
+    }
+
+    public updatePlayerCell(playerId: number, fromX: number, fromY: number, toX: number, toY: number): void {
+        const fromCell = this.getCellbyPos(fromX, fromY);
+        const toCell = this.getCellbyPos(toX, toY);
+
+        if (fromCell === toCell) {
+            if (toCell && !toCell.player_id.includes(playerId)) {
+                toCell.player_id.push(playerId);
+            }
+            return;
+        }
+
+        fromCell?.removePlayerById(playerId);
+        if (toCell && !toCell.player_id.includes(playerId)) {
+            toCell.player_id.push(playerId);
+        }
     }
 }

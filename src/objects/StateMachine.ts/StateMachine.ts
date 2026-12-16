@@ -1,6 +1,9 @@
+import { input } from "zod";
 import { BlackBoard } from "../../roomdata/BlackBoard.js";
 import { ItemState } from "../../rooms/schema/ItemState.js";
-import { Player } from "../Player.js";
+import { InputBuffer, Player } from "../Player.js";
+import { Timeline } from "../../items/BaseItemLogic.js";
+
 
 
 export class StateMachine{
@@ -11,12 +14,19 @@ export class StateMachine{
         private context: Context
     ){}
 
-    public changeState(newState: State, context: Context = this.context)
+    public changeState(newState: State, context: Context = this.context,override:boolean=true)
     {
-        this.currentState.Exit(this.context,this);
-        this.context=context;
-        this.currentState=newState;
-        this.currentState.Enter(this.context,this);
+        if(this.currentState!=newState || override)
+        {
+            this.currentState.Exit(this.context,this);
+            this.context=context;
+            this.currentState=newState;
+            this.currentState.Enter(this.context,this);
+        }
+        else{
+            this.context=context;
+        }
+        
 
     }
     public exitState()
@@ -26,9 +36,10 @@ export class StateMachine{
         this.currentState.Enter(this.context,this);
 
     }
-    public update()
+    public update(delta:number)
     {
-        this.currentState.Update(this.context,this);
+        this.currentState.handleTransition(this.context,this);
+        this.currentState.Update(this.context,this,delta);
 
     }
 
@@ -36,21 +47,27 @@ export class StateMachine{
     {
         return this.context;
     }
+   
 }
 
 export abstract class State{
-  public abstract Update(context:Context,stateMachine: StateMachine):void;
+  constructor(public priority: number){}
+  public abstract handleTransition(context:Context,stateMachine:StateMachine):void;
+  public abstract Update(context:Context,stateMachine: StateMachine,delta:number):void;
   public abstract Enter(context: Context,stateMachine: StateMachine):void;
   public abstract Exit(context: Context,stateMachine: StateMachine):void;
 }
 export interface Context{
-   target: Target
+   
    playerdata:Player
    timer:number
-   selectedItem:ItemState
    blackBoard:BlackBoard
-   selectedSlotId:number
-   
+   input:InputBuffer
+   selectedSlot:number
+   selectedTarget:Target
+   selectedItem:ItemState
+   timeline:Timeline
+   usedItem:boolean
 }
 export interface Target{
     x:number;

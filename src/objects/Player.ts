@@ -5,8 +5,9 @@ import { PlayerState } from "../rooms/schema/PlayerState.js";
 import { Client } from "colyseus";
 import { CommandRegistery } from "../commands/CommandRegistery.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
-import { Context, StateMachine } from "./StateMachine.ts/StateMachine.js";
+import { Context, StateMachine, Target } from "./StateMachine.ts/StateMachine.js";
 import { IdleState } from "./StateMachine.ts/IdleState.js";
+
 
 
 export class Player {
@@ -17,7 +18,7 @@ export class Player {
         public client:Client,
         public Id: number,
         private ap: number,
-        public commandBuffer: Array<TempCommand<any>>=new Array<TempCommand<any>>(),
+        public pendingCommand:TempCommand<any>|undefined=undefined,
         private gear:IGear={data:nullItemState,index:-1},
         private modifiers: Array<number> = new Array<number>(0, 0, 0, 0),
         private dlEvent: number = -1,
@@ -33,6 +34,10 @@ export class Player {
         
     }
 
+    public pushInput(input: InputBuffer)
+    {
+        this.stateMachine.getContext().input=input;
+    }
 
     public getAp(): number {
         return this.ap;
@@ -90,35 +95,43 @@ export class Player {
         this.gear=item;
     }
 
-    public update(blackBoard: BlackBoard)
+    public update(blackBoard: BlackBoard,delta:number)
     {
         const stateMachine=this.getStateMachine(blackBoard);
-        const command=this.commandBuffer.shift();
-        if(command)
-        {
-        CommandRegistery.exacuteCommand(command.command_id,this.client,blackBoard,command.payload);
-        console.log(`command queued: id: ${command.command_id} payload:${command.payload}`)
-        }
-        stateMachine.update();
+        if(this.pendingCommand)
+        { CommandRegistery.exacuteCommand(
+            this.pendingCommand.command_id,
+            this.client,
+            blackBoard,
+            this.pendingCommand.payload
+        );
+        
+        this.pendingCommand=undefined;
+    }
+    stateMachine.update(delta);
     }
 
     public pushCommand<TPayload>(command:TempCommand<TPayload>)
     {
-        this.commandBuffer.push(command);
+        this.pendingCommand=command;
     }
+    
 
     public getStateMachine(blackBoard: BlackBoard): StateMachine
     {
         if(!this.stateMachine)
         {
-            const idleState=new IdleState();
+            const idleState=IdleState.instance;
             const context: Context={
-                target:{x:this.playerstate.x,y:this.playerstate.y},
                 playerdata:this,
                 timer:0,
-                selectedItem:nullItemState,
                 blackBoard,
-                selectedSlotId:-1
+                input:{move_x:0,move_y:0,selectedSlot:-1,action:0,target:{x:0,y:0}},
+                selectedSlot:-1,
+                selectedTarget:{x:this.playerstate.x,y:this.playerstate.y},
+                selectedItem:nullItemState,
+                timeline:undefined,
+                usedItem:false
             };
             this.stateMachine=new StateMachine(idleState,idleState,context);
         }
@@ -138,5 +151,14 @@ export interface TempCommand<TPayload>{
     command_id:string,
     payload: TPayload
 }
+export interface InputBuffer{
+    move_x:number,
+    move_y:number,
+    selectedSlot:number,
+    action:number,
+    target:Target
+}
+
+
 
 
