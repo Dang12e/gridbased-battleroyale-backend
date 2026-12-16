@@ -1,15 +1,16 @@
 import { Room, Client, CloseCode, validate } from "colyseus";
 import { MyRoomState } from "./schema/MyRoomState.js";
-import { Player } from "../objects/Player.js";
+import { InputBuffer, Player } from "../objects/Player.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState } from "./schema/ItemState.js";
 import { PlayerState } from "./schema/PlayerState.js";
-import { Movepayload } from "../commands/MoveCommand.js";
+
 import { PickupPayload } from "../commands/PickupCommand.js";
 import { GlobalMessages } from "./schema/Messageschema.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { ItemDropper, ItemRequirement } from "../objects/ItemsDropper.js";
-type MessageHandler = (client: Client, data: any) => void;
+import { SERVER_TICK_INTERVAL_MS } from "../roomdata/GameTiming.js";
+
 export class MyRoom extends Room<{ state: MyRoomState }> {
   testitemid:number;
   maxClients = 4;
@@ -27,24 +28,13 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
 
 
 
+
   
 
   messages = {
     //thêm lệnh tại đây
     
-   "move": validate(GlobalMessages.vector2, (client,goal) => {
-            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
-              {command_id: 'move',payload:new Movepayload(goal.x,goal.y)}
-            );
-            client.send("move_command_queued");
-        }),
 
-    "useItem": validate(GlobalMessages.useItem, (client,useItem) => {
-            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
-              {command_id:"useItem",payload:useItem}
-            );
-            client.send("useItem_command_queued");
-        }),
     "drop": validate(GlobalMessages.index, (client,index) => {
       console.log("drop index: "+index.index);
             this.blackBoard.playersdata[client.userData.slotId].pushCommand(
@@ -54,35 +44,48 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
         }),
     "pickup": validate(GlobalMessages.pickup, (client,pickup) => {
             this.blackBoard.playersdata[client.userData.slotId].pushCommand(
-              {command_id:"pickup",payload:new PickupPayload(pickup.index,pickup.id)}
+              {command_id:"pickup",payload:{index:pickup.index,itemId:pickup.id}}
             );
             client.send("pickup_command_queued");
-        })
+        }),
+    "input": validate(GlobalMessages.input,(client,input)=>{
+          const tinput:InputBuffer={move_x:input.move_x,
+            move_y:input.move_y,
+            action:input.action,
+            selectedSlot:input.selectedSlotId,
+            target:{x:input.target_x,y:input.target_y}
+          }
+          this.blackBoard.playersdata[client.userData.slotId].pushInput(tinput);
+      })
     
 
     
   };
 
   onCreate(options: any) {
-    this.blackBoard=new BlackBoard(this.state.players,this.state.droppedItems);
-    
-    this.patchRate = 200;
-    this.clock.setInterval(() => {
-      this.update();
-    }, 200);
-    const itemRequirements:ItemRequirement[]=[
-      {type:"Kelvet",quantity:10
-    },{type:"AK67",quantity:10},
-  {type:"Medkit",quantity:10}];
+    this.blackBoard=new BlackBoard(
+      this.state.players,
+      this.state.droppedItems,
+      (type,payload)=>this.broadcast(type,payload)
+    );
+   
+    this.patchRate = SERVER_TICK_INTERVAL_MS;
+    this.setTickrate();
+//     const itemRequirements:ItemRequirement[]=[
+//       {type:"Kelvet",quantity:10
+//     },{type:"AK67",quantity:10},
+//   {type:"Medkit",quantity:10},
+// {type:"Grenade",quantity:10}];
   
-  ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
+//   ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
  
     
     
   }
 
-  update(){
-        this.updatePlayers();
+  update(delta:number){
+        this.updatePlayers(delta);
+        this.blackBoard.activeObjsManager.update(this.blackBoard,delta);
       
   }
 
@@ -93,6 +96,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
     playerdata.instantiate(this.blackBoard.playersdata,this.blackBoard.players,client);
     playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width);
     playerdata.playerstate.y=Math.floor(Math.random()*this.blackBoard.map.height);
+    this.blackBoard.map.getCell(playerdata.playerstate.x,playerdata.playerstate.y).player_id.push(playerdata.Id);
     console.log(this.blackBoard.map.height);
     this.blackBoard.playersdata.push(playerdata);
     client.send("welcome", { message: "Chào mừng bạn vào game!" });
@@ -113,17 +117,22 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   }
 
  
-  private updatePlayers()
+  private updatePlayers(delta:number)
   {
     this.blackBoard.playersdata.forEach(p=>{
-      p.update(this.blackBoard);
+      p.update(this.blackBoard,delta);
     })
   }
-
-  public findClientByID(sessionID: string):Client
+  private setTickrate()
   {
-    return this.clients.find(client=>{client.sessionId==sessionID});
+    this.setTimestep((deltaTime) => {
+      const delta=deltaTime/1000;
+  this.update(delta);
+}, SERVER_TICK_INTERVAL_MS);
+
   }
+
+  
   
 
 }

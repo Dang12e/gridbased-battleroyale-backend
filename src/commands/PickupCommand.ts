@@ -4,44 +4,57 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery.js";
 
 import { BlackBoard } from "../roomdata/BlackBoard.js";
+import { it } from "zod/locales";
+import { Cell } from "../objects/Cell.js";
+import { Player } from "../objects/Player.js";
+import { BaseItemLogic } from "../items/BaseItemLogic.js";
+import { nullItemState } from "../rooms/schema/ItemState.js";
+
 
 export class PickupCommand extends Command<PickupPayload>
 {
     public execute(client: Client, blackBoard: BlackBoard, payload: PickupPayload): void {
-        console.log(`payload: slot:${payload.index} itemid: ${payload.itemId}`)
-        if(payload.index>InventoryEnum.maxValue)
-        {
-            client.send('item index invalid');
-        }
-        const player=blackBoard.players[client.userData.slotId];
         const playerdata=blackBoard.playersdata[client.userData.slotId];
-        const droppedItems=blackBoard.droppedItems;
-        const item=droppedItems.get(payload.itemId);
+        const player=playerdata.playerstate;
+        const cell= blackBoard.map.getCellbyPos(player.x,player.y);
+        if(!cell) {playerdata.client.send("command_error:invalid_position");return;}
+        this.pickup(cell,payload,blackBoard,playerdata);
+        this.dropItemAtSlot(payload.index,playerdata,blackBoard);
         
-        if(item && (item.x==player.x&&item.y==player.y))
-        {
-            
-            const inventory=playerdata.getInventory();
-            const drop=inventory[payload.index];
-            if(drop&&drop.itemId&& drop.itemTypeId!="none") ItemLogicRegistery.getItemLogic(drop.itemTypeId).drop(payload.index,playerdata,blackBoard)
-            ItemLogicRegistery.getItemLogic(item.itemTypeId).toInventory(item,playerdata,payload.index,blackBoard);
+        
+        
+    }
+    private pickup(cell: Cell,payload: PickupPayload, blackBoard:BlackBoard,playerdata:Player)
+    {
+        const itemId=cell.itemIds.find(id=>{return id===payload.itemId});
+        if(itemId)
 
+            {
+                const item=blackBoard.droppedItems.get(itemId)
+                BaseItemLogic.toInventory(item,playerdata,payload.index,blackBoard);
+                ItemLogicRegistery.getItemLogic(item.itemId).onPickup(playerdata,blackBoard,payload.index);
+
+            }
+            else
+            {
+                playerdata.client.send("command_error:invalid_item");
+            }
+    }
+    private dropItemAtSlot(index:number,playerdata:Player,blackBoard:BlackBoard)
+    {
+        const item=playerdata.getInventory()[index];
+        if(item&& item.itemId&& item!=nullItemState)
+        {
+        BaseItemLogic.drop(index,playerdata,blackBoard);
+        ItemLogicRegistery.getItemLogic(item.itemId).onDrop(playerdata,blackBoard,index);
         }
-        else{
-            client.send("Invalid Item");
-            
-        }
-        
-        
     }
     
     
 }
-export class PickupPayload
+export interface PickupPayload
 {
     
-    constructor(public index:InventoryEnum,public itemId:string)
-    {
-
-    }
+    index:number,
+    itemId:string
 }

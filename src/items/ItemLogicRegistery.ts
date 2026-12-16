@@ -1,17 +1,16 @@
+
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
-import { StatsEnum } from "../Enums/StatsEnum.js";
-import { AK36 } from "./AK36.js";
 import { BaseItemLogic } from "./BaseItemLogic.js";
-import { Gear, GearStat } from "./Gear/Gear.js";
-import { Medkit } from "./Medkit.js";
+import { Medkit } from "./Consummable/Medkit.js";
+import { Gear } from "./Gear/Gear.js";
+import { Sword } from "./Weapon/Sword.js";
 
 export class ItemLogicRegistery{
-    private static itemLogics:Map<string,BaseItemLogic<any>>=new Map<string,BaseItemLogic<any>>([
+    private static itemLogics:Map<string,BaseItemLogic>=new Map<string,BaseItemLogic>([
         //Khai báo logic Item tại đây
-        ["Kelvet",new Gear([new GearStat(StatsEnum.armor,0.25)],"Kelvet",1,20,DLEventEnum.onHit,"gear")],
-        ["AK67",new AK36("AK67",2,30,DLEventEnum.attack,"weapon",3,true,30,2)],
-        ["Medkit",new Medkit(25,"Medkit",1,10,DLEventEnum.none,"consummable")]
-
+        ['Sword',new Sword('Sword',2,30,DLEventEnum.none,'weapon',{active:0.5,end:1})],
+        ['Armor',new Gear('Armor',1,10,DLEventEnum.onHit,'gear',{active:1,end:1})],
+        ['Medkit',new Medkit('Medkit',1,5,DLEventEnum.none,'consummable',{active:3,end:3})]
     ]);
 
     public static getItemLogic(id:string)

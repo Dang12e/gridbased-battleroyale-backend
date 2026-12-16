@@ -3,32 +3,27 @@
 // Định nghĩa các kiểu message dùng chung cho toàn bộ các Room
 import { z } from "zod";
 import { InventoryEnum } from "../../Enums/InventoryEnum.js";
+import { ActionEnum } from "../../Enums/ActionEnum.js";
 
 export const GlobalMessages = {
-  useItem:z.object(
+  input:z.object(
     {
-      x:z.number().int().min(0),
-      y:z.number().int().min(0),
-      index:z.number().int().min(0).max(InventoryEnum.maxValue)
+      move_x:z.number(),
+      move_y:z.number(),
+      selectedSlotId:z.number().int().min(0).max(InventoryEnum.maxValue),
+      action:z.number().int().min(0).max(ActionEnum.run),
+      target_x:z.number(),
+      target_y:z.number()
     }
-  ).strict(),
+  ),
   index:z.object(
     {
-      index:z.number().int().min(0)
+      index:z.number().int().min(0).max(InventoryEnum.maxValue)
     }
-  ).strict(),
-  vector2: z.object({
-    x: z.number(),
-    y: z.number(),
-  }).strict(),
+  ),
   pickup:z.object({
-    index:z.number(),
+    index:z.number().int().min(0).max(InventoryEnum.maxValue),
     id:z.string()
-  }).strict(),
-  id:z.object(
-    {
-      id:z.string()
-    }
-  ).strict(),
+  }),
 };
 
