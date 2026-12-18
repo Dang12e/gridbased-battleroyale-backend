@@ -4,11 +4,17 @@ export class GameMap {
     public width: number;
     public height: number;
     public grid: Cell[][];
+    public widthBound:number;
+    public heightBound:number;
+    public cellsize:number;
 
-    constructor(width: number, height: number) {
+    constructor(width: number, height: number,cellsize:number=32) {
         this.width = width;
         this.height = height;
         this.grid = [];
+        this.cellsize=cellsize;
+        this.widthBound=width*cellsize;
+        this.heightBound=height*cellsize;
 
         for (let y = 0; y < height; y++) {
             this.grid[y] = [];

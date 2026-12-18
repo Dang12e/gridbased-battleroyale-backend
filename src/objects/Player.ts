@@ -34,7 +34,7 @@ export class Player {
     public updateInventory(index:InventoryEnum)
     {
         const item=this.attributes.inventory[index]
-        this.client.send("inventorychange",{index:index,item:item});
+        this.client.send("inventory:change",{index:index,item:item});
         console.log("inventory change sent");
         console.log(item);
         
