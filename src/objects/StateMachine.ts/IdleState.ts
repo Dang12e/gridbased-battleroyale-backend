@@ -1,24 +1,39 @@
-import { ActionEnum } from "../../Enums/ActionEnum.js";
+import { ActionFlag, hasAction } from "../../rooms/schema/PlayerInput.js";
 import { DashState } from "./DashState.js";
 import { MoveState } from "./MoveState.js";
 import { Run } from "./Run.js";
 import { Context, State, StateMachine } from "./StateMachine.js";
 import { UsteItemState } from "./UseItemState.js";
+import { StaminaSettings } from "../../rooms/schema/PlayerState.js";
 
 export class IdleState extends State{
     
     public static readonly instance = new IdleState(0);
     public handleTransition(context: Context, stateMachine: StateMachine): void {
-        switch(context.input.action)
-        {
-            case ActionEnum.move:{stateMachine.changeState(MoveState.instance);break;};
-            case ActionEnum.useItem:{stateMachine.changeState(UsteItemState.instance);break;};
-            case ActionEnum.dash:{stateMachine.changeState(DashState.instance);break;};
-            case ActionEnum.run:{stateMachine.changeState(Run.instance);break;};
-            default: break;
+        const actions = context.input.actions;
+        if (hasAction(actions, ActionFlag.USE_ITEM)) {
+            stateMachine.changeState(UsteItemState.instance);
+        } else if (
+            hasAction(actions, ActionFlag.ROLL) &&
+            context.playerdata.playerstate.stamina >= StaminaSettings.rollCost
+        ) {
+            stateMachine.changeState(DashState.instance);
+        } else if (
+            hasAction(actions, ActionFlag.RUN) &&
+            context.playerdata.playerstate.stamina > 0
+        ) {
+            stateMachine.changeState(Run.instance);
+        } else if (hasAction(actions, ActionFlag.WALK)) {
+            stateMachine.changeState(MoveState.instance);
         }
     }
-    public Update(context: Context, stateMachine: StateMachine): void {}
+    public Update(context: Context, stateMachine: StateMachine, delta: number): void {
+        const playerState = context.playerdata.playerstate;
+        playerState.stamina = Math.min(
+            StaminaSettings.max,
+            playerState.stamina + StaminaSettings.idleRecoveryPerSecond * delta
+        );
+    }
     public Enter(context: Context, stateMachine: StateMachine): void {
         context.playerdata.client.send("state_entered:idle");
     }

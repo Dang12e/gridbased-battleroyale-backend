@@ -42,7 +42,7 @@ export class PickupCommand extends Command<PickupPayload>
     }
     private dropItemAtSlot(index:number,playerdata:Player,blackBoard:BlackBoard)
     {
-        const item=playerdata.getInventory()[index];
+        const item=playerdata.attributes.inventory[index];
         if(item&& item.itemId&& item!=nullItemState)
         {
         BaseItemLogic.drop(index,playerdata,blackBoard);

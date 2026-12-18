@@ -7,8 +7,8 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 export class DurabilityHandler{
     public static handleGearDurability(event:DLEventEnum, playerdata:Player)
     {
-        if(event!=playerdata.getDlEvents()) return;
-        const gear=playerdata.getGear();
+        if(event!=playerdata.attributes.dlEvent) return;
+        const gear=playerdata.attributes.gear;
         if(gear.index==-1||gear.data==nullItemState) return;
         const itemlogic=ItemLogicRegistery.getItemLogic(gear.data.itemTypeId);
         gear.data.durability-=itemlogic.durabilityCost;

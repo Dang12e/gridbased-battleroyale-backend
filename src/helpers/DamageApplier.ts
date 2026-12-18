@@ -9,9 +9,9 @@ export class DamageApplier{
     public static takeDamage(playerdata:Player, damagepoint:number,numberofhit:number)
     {
        const rawdamage=damagepoint*numberofhit;
-       const finaldamage=rawdamage-rawdamage*(playerdata.getModifiers()[StatsEnum.armor]+DefaultPlayerStats.stats[StatsEnum.armor]);
-       console.log('modifier: '+playerdata.getModifiers()[StatsEnum.armor]+" "+'final: '+finaldamage);
-       const playerstate=playerdata.getPlayerState();
+       const finaldamage=rawdamage-rawdamage*(playerdata.playerstate.modifiers[StatsEnum.armor]+DefaultPlayerStats.stats[StatsEnum.armor]);
+       console.log('modifier: '+playerdata.playerstate.modifiers[StatsEnum.armor]+" "+'final: '+finaldamage);
+       const playerstate=playerdata.playerstate;
        playerstate.hp-=finaldamage;
        DurabilityHandler.handleGearDurability(DLEventEnum.onHit,playerdata);
        playerdata.client.send('gun shot');

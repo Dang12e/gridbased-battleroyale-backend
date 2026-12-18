@@ -1,17 +1,17 @@
-import { Room, Client, CloseCode, validate } from "colyseus";
+import { Room, Client, CloseCode, InputAPI } from "colyseus";
 import { MyRoomState } from "./schema/MyRoomState.js";
-import { InputBuffer, Player } from "../objects/Player.js";
+import { Player } from "../objects/Player.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState } from "./schema/ItemState.js";
 import { PlayerState } from "./schema/PlayerState.js";
+import { InventoryEnum } from "../Enums/InventoryEnum.js";
 
-import { PickupPayload } from "../commands/PickupCommand.js";
-import { GlobalMessages } from "./schema/Messageschema.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
-import { ItemDropper, ItemRequirement } from "../objects/ItemsDropper.js";
 import { SERVER_TICK_INTERVAL_MS } from "../roomdata/GameTiming.js";
+import { MyRoomMessages } from "./MyRoomMessages.js";
+import { PlayerInput, PlayerInputType, VALID_ACTION_MASK } from "./schema/PlayerInput.js";
 
-export class MyRoom extends Room<{ state: MyRoomState }> {
+export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
   maxClients = 4;
   state = new MyRoomState({
@@ -22,7 +22,17 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
   
   private blackBoard: BlackBoard;
 
-
+ inputs = this.defineInput(PlayerInput, {
+    bufferMaxSize: 5,
+    sanitize: {
+    moveX: [-1, 1],
+    moveY: [-1, 1],
+    targetX:[0,40],
+    targetY:[0,40],
+    selectedSlot:[0,InventoryEnum.maxValue],
+    actions: [0, VALID_ACTION_MASK],
+  },
+  });
 
 
 
@@ -31,41 +41,13 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
 
   
 
-  messages = {
-    //thêm lệnh tại đây
-    
-
-    "drop": validate(GlobalMessages.index, (client,index) => {
-      console.log("drop index: "+index.index);
-            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
-              {command_id:"drop",payload:index.index}
-            );
-            client.send("drop_command_queued");
-        }),
-    "pickup": validate(GlobalMessages.pickup, (client,pickup) => {
-            this.blackBoard.playersdata[client.userData.slotId].pushCommand(
-              {command_id:"pickup",payload:{index:pickup.index,itemId:pickup.id}}
-            );
-            client.send("pickup_command_queued");
-        }),
-    "input": validate(GlobalMessages.input,(client,input)=>{
-          const tinput:InputBuffer={move_x:input.move_x,
-            move_y:input.move_y,
-            action:input.action,
-            selectedSlot:input.selectedSlotId,
-            target:{x:input.target_x,y:input.target_y}
-          }
-          this.blackBoard.playersdata[client.userData.slotId].pushInput(tinput);
-      })
-    
-
-    
-  };
+  messages = new MyRoomMessages(() => this.blackBoard).messages;
 
   onCreate(options: any) {
     this.blackBoard=new BlackBoard(
       this.state.players,
       this.state.droppedItems,
+      this.inputs,
       (type,payload)=>this.broadcast(type,payload)
     );
    
@@ -91,7 +73,7 @@ export class MyRoom extends Room<{ state: MyRoomState }> {
 
   onJoin(client: Client, options: any) {
     console.log(`Client kết nối: ${client.sessionId}`);
-    const playerdata=new Player(client,this.blackBoard.playersdata.length,0);
+    const playerdata=new Player(client,this.blackBoard.playersdata.length,0,this.inputs.get(client.sessionId));
     
     playerdata.instantiate(this.blackBoard.playersdata,this.blackBoard.players,client);
     playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width);

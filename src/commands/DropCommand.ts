@@ -9,7 +9,7 @@ import { it } from "zod/locales";
 export class DropCommand extends Command<number>{
     public execute(client: Client, blackBoard: BlackBoard, payload: number): void {
         const playerdata=blackBoard.playersdata[client.userData.slotId];
-        const item=playerdata.getInventory()[payload];
+        const item=playerdata.attributes.inventory[payload];
         if(item&& item.itemId && item!=nullItemState)
         {
            BaseItemLogic.drop(payload,playerdata,blackBoard);
