@@ -1,8 +1,8 @@
-import { input } from "zod";
 import { BlackBoard } from "../../roomdata/BlackBoard.js";
 import { ItemState } from "../../rooms/schema/ItemState.js";
-import { InputBuffer, Player } from "../Player.js";
+import { Player } from "../Player.js";
 import { Timeline } from "../../items/BaseItemLogic.js";
+import type { PlayerInputType } from "../../rooms/schema/PlayerInput.js";
 
 
 
@@ -62,12 +62,11 @@ export interface Context{
    playerdata:Player
    timer:number
    blackBoard:BlackBoard
-   input:InputBuffer
+   input:PlayerInputType
    selectedSlot:number
    selectedTarget:Target
    selectedItem:ItemState
    timeline:Timeline
-   usedItem:boolean
 }
 export interface Target{
     x:number;

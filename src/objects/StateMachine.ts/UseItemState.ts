@@ -1,15 +1,19 @@
 
-import { ActionEnum } from "../../Enums/ActionEnum.js";
+import { ActionFlag, hasAction } from "../../rooms/schema/PlayerInput.js";
 import { ItemLogicRegistery } from "../../items/ItemLogicRegistery.js";
 import { nullItemState } from "../../rooms/schema/ItemState.js";
 import { DashState } from "./DashState.js";
 import { Context, State, StateMachine } from "./StateMachine.js";
+import { StaminaSettings } from "../../rooms/schema/PlayerState.js";
 
 export class UsteItemState extends State {
     public static readonly instance = new UsteItemState(1);
 
     public handleTransition(context: Context, stateMachine: StateMachine): void {
-        if (context.input.action === ActionEnum.dash && !context.usedItem) {
+        if (
+            hasAction(context.input.actions, ActionFlag.ROLL) &&
+            context.playerdata.playerstate.stamina >= StaminaSettings.rollCost
+        ) {
             stateMachine.changeState(DashState.instance);
         }
     }
@@ -17,10 +21,16 @@ export class UsteItemState extends State {
     public Update(context: Context, stateMachine: StateMachine, delta: number): void {
        const timeline=context.timeline;
        context.timer+=delta;
-       if(!context.usedItem&& context.timer>=timeline.active)
+       if(context.timer>=timeline.active)
        {
-         ItemLogicRegistery.getItemLogic(context.selectedItem.itemTypeId).use(context,context.selectedItem);
-         context.usedItem=true;
+         const itemLogic = ItemLogicRegistery.getItemLogic(context.selectedItem.itemTypeId);
+         if (context.playerdata.playerstate.stamina < itemLogic.staminaCost) {
+            context.playerdata.client.send("error", { message: "not enough stamina" });
+            stateMachine.exitState();
+            return;
+         }
+         context.playerdata.playerstate.stamina -= itemLogic.staminaCost;
+         itemLogic.use(context,context.selectedItem);
        }
        if(context.timer>=timeline.end) stateMachine.exitState();
        
@@ -31,18 +41,24 @@ export class UsteItemState extends State {
         const input = context.input;
         const playerdata = context.playerdata;
         context.selectedSlot = input.selectedSlot;
-        context.selectedTarget = input.target;
+        context.selectedTarget = { x: input.targetX, y: input.targetY };
         
-        const item = playerdata.getInventory()[context.selectedSlot];
+        const item = playerdata.attributes.inventory[context.selectedSlot];
         if (!item || !item.itemId || item === nullItemState) {
             playerdata.client.send("error", { message: "invalid item" });
             stateMachine.exitState();
             return;
         }
+        const itemLogic = ItemLogicRegistery.getItemLogic(item.itemTypeId);
+        if (playerdata.playerstate.stamina < itemLogic.staminaCost) {
+            playerdata.client.send("error", { message: "not enough stamina" });
+            stateMachine.exitState();
+            return;
+        }
         context.selectedItem=item;
-        context.timeline=ItemLogicRegistery.getItemLogic(item.itemTypeId).timeLine;
+        context.timeline=itemLogic.timeLine;
         context.timer=0;
-        context.usedItem=false;
+        
         playerdata.client.send('state_entered:useItem')
         
         

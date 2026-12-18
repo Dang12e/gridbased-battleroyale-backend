@@ -13,7 +13,8 @@ export abstract class BaseItemLogic{
       public readonly maxDurability:number,
       public readonly durabilityLossEvent:DLEventEnum,
       public readonly category:string,
-      public readonly timeLine:Timeline
+      public readonly timeLine:Timeline,
+      public readonly staminaCost:number=0
    ){}
    public abstract use(context:Context,item:ItemState):void;
    public abstract onBroken(playerdata:Player,item:ItemState):void;
@@ -31,20 +32,20 @@ export abstract class BaseItemLogic{
    public static toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
    {
      blackBoard.droppedItems.delete(item.itemId);
-     playerdata.getInventory()[index]=item;
+     playerdata.attributes.inventory[index]=item;
      playerdata.updateInventory(index);
    }
    public static drop(index:InventoryEnum,playerdata:Player,blackBoard:BlackBoard)
    {
      
-     const item=playerdata.getInventory()[index];
+     const item=playerdata.attributes.inventory[index];
      const temp=new ItemState({
       itemId:item.itemId,
       itemTypeId:item.itemTypeId,
       category:item.category,
       durability:item.durability,
-      x:playerdata.getPlayerState().x,
-      y:playerdata.getPlayerState().y
+      x:playerdata.playerstate.x,
+      y:playerdata.playerstate.y
      });
      blackBoard.map.getCell(temp.x,temp.y).itemIds.push(item.itemId);
      blackBoard.droppedItems.set(item.itemId,temp);

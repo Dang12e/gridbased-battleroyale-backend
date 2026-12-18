@@ -9,17 +9,17 @@ import { BaseItemLogic } from "../BaseItemLogic.js";
 export class Gear extends BaseItemLogic
 {
     public use(context: Context, item: ItemState): void {
-        this.subEvent(context.playerdata.getDlEvents());
+        this.subEvent(context.playerdata.attributes.dlEvent);
         const playerdata=context.playerdata;
         this.equip(playerdata,item,context.selectedSlot);
     }
     public onBroken(playerdata: Player, item: ItemState): void {
-        this.unsubEvent(playerdata.getDlEvents());
+        this.unsubEvent(playerdata.attributes.dlEvent);
         this.unequip(playerdata);
         BaseItemLogic.removeRef(item,nullItemState);
     }
     public onDrop(playerdata: Player, blackBoard: BlackBoard, index: InventoryEnum): void {
-        this.unsubEvent(playerdata.getDlEvents());
+        this.unsubEvent(playerdata.attributes.dlEvent);
         this.unequip(playerdata);
         
     }
@@ -28,12 +28,12 @@ export class Gear extends BaseItemLogic
     }
     private unequip(playerdata:Player)
     {
-        playerdata.setGear({data:nullItemState,index:-1});
+        playerdata.attributes.gear={data:nullItemState,index:-1};
         playerdata.client.send(`unequip`);
     }
     private equip(playerdata:Player,item:ItemState,index:number)
     {
-     playerdata.setGear({data:item,index:index});   
+     playerdata.attributes.gear={data:item,index:index};
      playerdata.client.send(`equip`,{index:index,itemType:item.itemTypeId});
     }
 

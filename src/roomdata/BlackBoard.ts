@@ -1,4 +1,4 @@
-import { Client } from "colyseus";
+import { Client, InputAPI } from "colyseus";
 import { Player } from "../objects/Player.js";
 import { GameMap } from "./GameMap.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
@@ -13,6 +13,7 @@ export class BlackBoard
     constructor(
     public players:ArraySchema<PlayerState>,
     public droppedItems:MapSchema<ItemState>,
+    public inputs:InputAPI,
     public broadcast:(type:string,payload:object)=>void,
     public activeObjsManager:ActiveObjsManager=new ActiveObjsManager(),
     public map:GameMap=new GameMap(90,90),
