@@ -37,10 +37,15 @@ export class ActiveObjsManager {
         }
     }
 
-    public spawn<TData>(object: BaseObject<any>,playerdata:Player,data:TData): void {
+    public spawn<TData>(object: BaseObject<any>, playerdata: Player, data: TData, blackBoard?: BlackBoard): void {
         object.setData(data);
         object.setOwner(playerdata);
+        object.x = playerdata.playerstate.x;
+        object.y = playerdata.playerstate.y;
         object.isActive = true;
+        if (blackBoard) {
+            object.onStarted(blackBoard);
+        }
         this.activatedObjects.push(object);
     }
 

@@ -1,24 +1,53 @@
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
-import { StatsEnum } from "../Enums/StatsEnum.js";
 import { DurabilityHandler } from "../objects/DurabilityHandler.js";
 import { Player } from "../objects/Player.js";
-import { DefaultPlayerStats } from "../rooms/schema/PlayerState.js";
+import { BlackBoard } from "../roomdata/BlackBoard.js";
 
-export class DamageApplier{
+export class DamageApplier {
+  public static takeDamage(
+    playerdata: Player,
+    damagepoint: number,
+    numberofhit: number,
+    blackBoard?: BlackBoard,
+    attackerSessionId?: string
+  ): number {
+    if (!playerdata.isAlive()) return 0;
 
-    public static takeDamage(playerdata:Player, damagepoint:number,numberofhit:number)
-    {
-       const rawdamage=damagepoint*numberofhit;
-       const finaldamage=rawdamage-rawdamage*(playerdata.playerstate.modifiers[StatsEnum.armor]+DefaultPlayerStats.stats[StatsEnum.armor]);
-       console.log('modifier: '+playerdata.playerstate.modifiers[StatsEnum.armor]+" "+'final: '+finaldamage);
-       const playerstate=playerdata.playerstate;
-       playerstate.hp-=finaldamage;
-       DurabilityHandler.handleGearDurability(DLEventEnum.onHit,playerdata);
-       playerdata.client.send('gun shot');
-       if(playerstate.hp<=0)
-       {
-        playerdata.client.send('eliminated!');
-       }
-            
+    const rawDamage = damagepoint * numberofhit;
+    const finalDamage = playerdata.applyDamage(rawDamage);
+    const playerstate = playerdata.playerstate;
+
+    DurabilityHandler.handleGearDurability(DLEventEnum.onHit, playerdata);
+    playerdata.client.send("gun shot", {
+      damage: finalDamage,
+      hp: playerstate.hp,
+      maxHp: playerdata.getMaxHp(),
+      attackerSessionId,
+    });
+
+    blackBoard?.broadcast("player:damaged", {
+      sessionId: playerstate.sessionId,
+      attackerSessionId,
+      damage: finalDamage,
+      hp: playerstate.hp,
+      maxHp: playerdata.getMaxHp(),
+    });
+
+    if (playerstate.hp <= 0) {
+      if (blackBoard) {
+        playerdata.handleDeath(blackBoard);
+      }
+      playerdata.client.send("eliminated!", {
+        attackerSessionId,
+        livesRemaining: playerstate.lives,
+      });
+      blackBoard?.broadcast("player:died", {
+        sessionId: playerstate.sessionId,
+        attackerSessionId,
+        livesRemaining: playerstate.lives,
+      });
     }
+
+    return finalDamage;
+  }
 }

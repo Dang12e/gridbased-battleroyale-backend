@@ -1,4 +1,3 @@
-import { Client } from "colyseus";
 import { DamageApplier } from "../../helpers/DamageApplier.js";
 import { BlackBoard } from "../../roomdata/BlackBoard.js";
 import { BaseObject } from "./BaseObject.js";
@@ -7,8 +6,6 @@ import type { WaveData } from "./Wave.js";
 export class ConeWave extends BaseObject<WaveData> {
   private distance = 0;
   private readonly maxDistance = 3;
-
-  
 
   public update(blackBoard: BlackBoard, delta: number): void {
     if (this.timer > 0) {
@@ -29,13 +26,19 @@ export class ConeWave extends BaseObject<WaveData> {
     for (let offset = -(this.distance - 1); offset <= this.distance - 1; offset++) {
       const cellX = this.x - dy * offset;
       const cellY = this.y + dx * offset;
-      const cell = blackBoard.map.getCell(cellX, cellY);
+      const cell = blackBoard.map.getCellbyPos(cellX, cellY);
       if (!cell) continue;
 
       for (const playerId of cell.player_id) {
         const player = blackBoard.playersdata[playerId];
-        if (player) {
-          DamageApplier.takeDamage(player, this.data.damage, this.data.numberOfHit);
+        if (player && player !== this.owner) {
+          DamageApplier.takeDamage(
+            player,
+            this.data.damage,
+            this.data.numberOfHit,
+            blackBoard,
+            this.owner?.client.sessionId
+          );
         }
       }
     }
@@ -50,6 +53,8 @@ export class ConeWave extends BaseObject<WaveData> {
   public onDestroyed(_blackBoard: BlackBoard): void {}
 
   public onStarted(blackBoard: BlackBoard): void {
+    this.distance = 0;
+    this.timer = 0;
     this.isActive = true;
     blackBoard.broadcast("vfx:conewave", {
       ownerSessionId: this.owner.client.sessionId,

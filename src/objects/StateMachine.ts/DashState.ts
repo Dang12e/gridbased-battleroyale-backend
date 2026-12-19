@@ -1,42 +1,46 @@
-import { StatsEnum } from "../../Enums/StatsEnum.js";
-import { DefaultPlayerStats } from "../../rooms/schema/PlayerState.js";
+import { speedModifier, StaminaSettings } from "../../rooms/schema/PlayerState.js";
 import { Context, State, StateMachine } from "./StateMachine.js";
-import { PlayerInputType } from "../../rooms/schema/PlayerInput.js";
-import { StaminaSettings } from "../../rooms/schema/PlayerState.js";
 
-export class DashState extends State{
-    public static readonly instance=new DashState(1);
-    private readonly dashTime=0.5;
-    public handleTransition(context: Context, stateMachine: StateMachine): void {
-        
+export class DashState extends State {
+  public static readonly instance = new DashState(1);
+  private readonly dashTime = 0.25;
+
+  public handleTransition(_context: Context, _stateMachine: StateMachine): void {}
+
+  public Update(context: Context, stateMachine: StateMachine, delta: number): void {
+    const playerdata = context.playerdata;
+    const speed = playerdata.getMoveSpeed(speedModifier.dash);
+    playerdata.moveByDirection(
+      context.blackBoard,
+      context.dashDir.x,
+      context.dashDir.y,
+      speed,
+      delta
+    );
+
+    context.timer -= delta;
+    if (context.timer <= 0) {
+      stateMachine.exitState();
     }
-    public Update(context: Context, stateMachine: StateMachine, delta: number): void {
-        const input=context.input;
-        const playerdata=context.playerdata;
-        const speed=DefaultPlayerStats.stats[StatsEnum.speed]+playerdata.playerstate.modifiers[StatsEnum.speed]*DefaultPlayerStats.speedModifier.dash;
-        this.movePlayer(context,speed,delta,input);
-        context.timer-=delta;
-        if(context.timer<=0)
-        {
-            stateMachine.exitState();
-        }
+  }
+
+  public Enter(context: Context, _stateMachine: StateMachine): void {
+    const playerdata = context.playerdata;
+    playerdata.consumeStamina(StaminaSettings.rollCost);
+
+    const input = context.input;
+    if (input && (input.moveX !== 0 || input.moveY !== 0)) {
+      context.dashDir = { x: input.moveX, y: input.moveY };
+    } else {
+      context.dashDir = { ...playerdata.lastMoveDir };
     }
-    public Enter(context: Context, stateMachine: StateMachine): void {
-        context.playerdata.playerstate.stamina -= StaminaSettings.rollCost;
-        context.playerdata.client.send("state_entered:dash");
-        context.timer=this.dashTime;
-    }
-    public Exit(context: Context, stateMachine: StateMachine): void {
-        context.playerdata.client.send("state_exited:dash");
-    }
-    private movePlayer(context: Context, speed:number, delta:number,input:PlayerInputType)
-    {
-        const player = context.playerdata.playerstate;
-        const fromX = player.x;
-        const fromY = player.y;
-        player.x += input.moveX*speed*delta;
-        player.y += input.moveY*speed*delta;
-        context.blackBoard.map.updatePlayerCell(context.playerdata.Id, fromX, fromY, player.x, player.y);
-    }
-    
+
+    playerdata.playerstate.actionState = "dash";
+    playerdata.client.send("state_entered:dash");
+    context.timer = this.dashTime;
+  }
+
+  public Exit(context: Context, _stateMachine: StateMachine): void {
+    context.playerdata.client.send("state_exited:dash");
+  }
 }
