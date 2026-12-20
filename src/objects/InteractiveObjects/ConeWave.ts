@@ -51,11 +51,13 @@ export class ConeWave extends BaseObject<WaveData> {
 
   public onStarted(blackBoard: BlackBoard): void {
     this.isActive = true;
+    this.x=this.owner?.gridPos.x+this.data.direction.x;
+    this.y=this.owner?.gridPos.y+this.data.direction.y;
     blackBoard.broadcast("vfx:conewave", {
-      ownerSessionId: this.owner.client.sessionId,
+    
       x: this.x,
       y: this.y,
-      direction: this.data.direction,
+      
     });
   }
 }

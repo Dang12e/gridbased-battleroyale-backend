@@ -2,8 +2,12 @@
 
 export class Cell {
   constructor(
+     public row: number,
+    public col:number,
+    public walkable=true,
     public player_id: number[] = [],
     public itemIds: string[] = []
+   
   ) {}
 
   removePlayerById(id: number): boolean {

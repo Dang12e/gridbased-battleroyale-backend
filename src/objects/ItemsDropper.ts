@@ -25,7 +25,7 @@ export class ItemDropper
                 const itemlogic=ItemLogicRegistery.getItemLogic(itemrequirement.type);
                 itemstate.x=c;itemstate.y=r;
                 itemstate.itemId=itemID;
-                itemstate.itemTypeId=itemrequirement.type;
+                itemstate.code=itemrequirement.type;
                 itemstate.durability=itemlogic.maxDurability;
                 itemstate.category=itemlogic.category;
                 droppedItems.set(itemID,itemstate);
@@ -42,6 +42,6 @@ export class ItemDropper
 
 export interface ItemRequirement
 {
-  type:string
+  type:number
   quantity:number
 }

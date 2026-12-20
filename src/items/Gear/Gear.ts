@@ -34,7 +34,7 @@ export class Gear extends BaseItemLogic
     private equip(playerdata:Player,item:ItemState,index:number)
     {
      playerdata.attributes.gear={data:item,index:index};
-     playerdata.client.send(`equip`,{index:index,itemType:item.itemTypeId});
+     playerdata.client.send(`equip`,{index:index,code:item.code});
     }
 
 }

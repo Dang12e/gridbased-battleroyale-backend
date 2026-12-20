@@ -16,7 +16,7 @@ export class BlackBoard
     public inputs:InputAPI,
     public broadcast:(type:string,payload:object)=>void,
     public activeObjsManager:ActiveObjsManager=new ActiveObjsManager(),
-    public map:GameMap=new GameMap(90,90),
+    public map:GameMap=new GameMap(50,50,16),
     public playersdata:Array<Player>=new Array<Player>(),
     )
     {

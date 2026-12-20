@@ -1,10 +1,11 @@
 import { ActionFlag, hasAction } from "../../rooms/schema/PlayerInput.js";
 import { DashState } from "./DashState.js";
-import { MoveState } from "./MoveState.js";
+import { Walk } from "./Walk.js";
 import { Run } from "./Run.js";
 import { Context, State, StateMachine } from "./StateMachine.js";
 import { UsteItemState } from "./UseItemState.js";
-import { StaminaSettings } from "../../rooms/schema/PlayerState.js";
+import { StaminaSettings, StateCode } from "../../rooms/schema/PlayerState.js";
+import { ItemCode } from "../../items/ItemLogicRegistery.js";
 
 export class IdleState extends State{
     
@@ -20,11 +21,11 @@ export class IdleState extends State{
             stateMachine.changeState(DashState.instance);
         } else if (
             hasAction(actions, ActionFlag.RUN) &&
-            context.playerdata.playerstate.stamina > 0
+            context.playerdata.playerstate.stamina > 20
         ) {
             stateMachine.changeState(Run.instance);
         } else if (hasAction(actions, ActionFlag.WALK)) {
-            stateMachine.changeState(MoveState.instance);
+            stateMachine.changeState(Walk.instance);
         }
     }
     public Update(context: Context, stateMachine: StateMachine, delta: number): void {
@@ -35,7 +36,10 @@ export class IdleState extends State{
         );
     }
     public Enter(context: Context, stateMachine: StateMachine): void {
-        context.playerdata.client.send("state_entered:idle");
+        context.playerdata.playerstate.state=StateCode.idle;
+        context.playerdata.playerstate.itemcode=ItemCode.none;
+        context.playerdata.playerstate.stateTimer=0;
+        
     }
     public Exit(context: Context, stateMachine: StateMachine): void {
         

@@ -10,6 +10,8 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { SERVER_TICK_INTERVAL_MS } from "../roomdata/GameTiming.js";
 import { MyRoomMessages } from "./MyRoomMessages.js";
 import { PlayerInput, PlayerInputType, VALID_ACTION_MASK } from "./schema/PlayerInput.js";
+import { ItemDropper, ItemRequirement } from "../objects/ItemsDropper.js";
+import { ItemCode } from "../items/ItemLogicRegistery.js";
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
@@ -53,13 +55,13 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
    
     this.patchRate = SERVER_TICK_INTERVAL_MS;
     this.setTickrate();
-//     const itemRequirements:ItemRequirement[]=[
-//       {type:"Kelvet",quantity:10
-//     },{type:"AK67",quantity:10},
-//   {type:"Medkit",quantity:10},
-// {type:"Grenade",quantity:10}];
+     const itemRequirements:ItemRequirement[]=[
+       {type:ItemCode.armor,quantity:10
+     },{type:ItemCode.sword,quantity:10},
+   {type:ItemCode.medkit,quantity:10},
+];
   
-//   ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
+   ItemDropper.dropItems(this.blackBoard.map,itemRequirements,this.state.droppedItems);
  
     
     
@@ -76,11 +78,14 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
     const playerdata=new Player(client,this.blackBoard.playersdata.length,0,this.inputs.get(client.sessionId));
     
     playerdata.instantiate(this.blackBoard.playersdata,this.blackBoard.players,client);
-    playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width);
-    playerdata.playerstate.y=Math.floor(Math.random()*this.blackBoard.map.height);
-    this.blackBoard.map.getCell(playerdata.playerstate.x,playerdata.playerstate.y).player_id.push(playerdata.Id);
+    playerdata.playerstate.x=Math.floor(Math.random()*this.blackBoard.map.width*this.blackBoard.map.cellsize);
+    playerdata.playerstate.y=Math.floor(Math.random()*this.blackBoard.map.height*this.blackBoard.map.cellsize);
+    playerdata.gridPos = {
+      x: Math.floor(playerdata.playerstate.x / this.blackBoard.map.cellsize),
+      y: Math.floor(playerdata.playerstate.y / this.blackBoard.map.cellsize),
+    };
+    this.blackBoard.map.getCellbyPos(playerdata.playerstate.x,playerdata.playerstate.y).player_id.push(playerdata.Id);
     console.log(this.blackBoard.map.height);
-    this.blackBoard.playersdata.push(playerdata);
     client.send("welcome", { message: "Chào mừng bạn vào game!" });
     
     
@@ -107,10 +112,9 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
   }
   private setTickrate()
   {
-    this.setTimestep((deltaTime) => {
-      const delta=deltaTime/1000;
-  this.update(delta);
-}, SERVER_TICK_INTERVAL_MS);
+    this.setFixedTimestep((context) => {
+      this.update(context.dt);
+    }, 1000 / SERVER_TICK_INTERVAL_MS);
 
   }
 

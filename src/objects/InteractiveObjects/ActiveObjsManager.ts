@@ -37,11 +37,13 @@ export class ActiveObjsManager {
         }
     }
 
-    public spawn<TData>(object: BaseObject<any>,playerdata:Player,data:TData): void {
+    public spawn<TData>(object: BaseObject<any>,playerdata:Player,data:TData,blackBoard:BlackBoard): void {
         object.setData(data);
         object.setOwner(playerdata);
         object.isActive = true;
         this.activatedObjects.push(object);
+        console.log('spawn obj '+ object.typeKey)
+        object.onStarted(blackBoard);
     }
 
     public removeAt(index: number): void {
