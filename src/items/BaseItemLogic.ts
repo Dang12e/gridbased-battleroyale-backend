@@ -8,7 +8,9 @@ import { Context, StateMachine } from "../objects/StateMachine.ts/StateMachine.j
 export abstract class BaseItemLogic{
 
 
-   constructor(public id:string,
+   constructor(
+      public readonly code:number,
+      public readonly id:string,
       public readonly durabilityCost:number,
       public readonly maxDurability:number,
       public readonly durabilityLossEvent:DLEventEnum,
@@ -31,6 +33,7 @@ export abstract class BaseItemLogic{
    }
    public static toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
    {
+     blackBoard.map.getCellbyPos(item.x,item.y)?.removeItemById(item.itemId);
      blackBoard.droppedItems.delete(item.itemId);
      playerdata.attributes.inventory[index]=item;
      playerdata.updateInventory(index);
@@ -41,13 +44,13 @@ export abstract class BaseItemLogic{
      const item=playerdata.attributes.inventory[index];
      const temp=new ItemState({
       itemId:item.itemId,
-      itemTypeId:item.itemTypeId,
+      code:item.code,
       category:item.category,
       durability:item.durability,
-      x:playerdata.playerstate.x,
-      y:playerdata.playerstate.y
+      x:playerdata.gridPos.x,
+      y:playerdata.gridPos.y,
      });
-     blackBoard.map.getCell(temp.x,temp.y).itemIds.push(item.itemId);
+     blackBoard.map.getCellbyPos(temp.x,temp.y).itemIds.push(item.itemId);
      blackBoard.droppedItems.set(item.itemId,temp);
      this.removeRef(item,nullItemState);
      playerdata.updateInventory(index);

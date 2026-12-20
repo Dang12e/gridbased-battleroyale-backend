@@ -10,7 +10,7 @@ export class DurabilityHandler{
         if(event!=playerdata.attributes.dlEvent) return;
         const gear=playerdata.attributes.gear;
         if(gear.index==-1||gear.data==nullItemState) return;
-        const itemlogic=ItemLogicRegistery.getItemLogic(gear.data.itemTypeId);
+        const itemlogic=ItemLogicRegistery.getItemLogic(gear.data.code);
         gear.data.durability-=itemlogic.durabilityCost;
         if(gear.data.durability<=0)
         {
@@ -24,7 +24,7 @@ export class DurabilityHandler{
     public static handleItemDub(item:ItemState,playerdata:Player,index:InventoryEnum):boolean
     {
         if(item.durability<=0) return false;
-        const itemlogic=ItemLogicRegistery.getItemLogic(item.itemTypeId);
+        const itemlogic=ItemLogicRegistery.getItemLogic(item.code);
         item.durability-=itemlogic.durabilityCost;
         if(item.durability<=0)
         {

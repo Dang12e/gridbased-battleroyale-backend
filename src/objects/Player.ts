@@ -15,6 +15,7 @@ export class Player {
     public playerstate: PlayerState = new PlayerState();
     private stateMachine: StateMachine | null = null;
     public attributes: PlayerAttributes;
+    public gridPos: GridPos = { x: 0, y: 0 };
 
     constructor(
         public client:Client,
@@ -34,10 +35,8 @@ export class Player {
     public updateInventory(index:InventoryEnum)
     {
         const item=this.attributes.inventory[index]
-        this.client.send("inventorychange",{index:index,item:item});
-        console.log("inventory change sent");
-        console.log(item);
-        
+        this.client.send("inventory:change",{index:index,item:item});
+       
     }
 
 
@@ -82,9 +81,10 @@ export class Player {
                 blackBoard,
                 input:undefined,
                 selectedSlot:-1,
-                selectedTarget:{x:this.playerstate.x,y:this.playerstate.y},
+                selectedDir:{x:0,y:0},
                 selectedItem:nullItemState,
                 timeline:undefined,
+                itemActivated:false
                 
             };
             this.stateMachine=new StateMachine(idleState,idleState,context);
@@ -111,4 +111,8 @@ export interface SlotId{
 export interface TempCommand<TPayload>{
     command_id:string,
     payload: TPayload
+}
+export interface GridPos{
+    x:number,
+    y:number
 }

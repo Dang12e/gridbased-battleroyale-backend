@@ -9,11 +9,12 @@ import { BaseItemLogic } from "../BaseItemLogic.js";
 
 export class Sword extends BaseItemLogic{
     public use(context: Context, item: ItemState): void {
+        
         const blackBoard=context.blackBoard;
         const manager=blackBoard.activeObjsManager;
        const wave= blackBoard.activeObjsManager.acquireObj<Wave>('wave');
-       const data:WaveData={numberOfHit:1,damage:10,direction:context.selectedTarget,hitTimeGap:0.5};
-       manager.spawn<WaveData>(wave,context.playerdata,data);
+       const data:WaveData={numberOfHit:1,damage:10,direction:context.selectedDir,hitTimeGap:0.2};
+       manager.spawn<WaveData>(wave,context.playerdata,data,blackBoard);
        DurabilityHandler.handleItemDub(item,context.playerdata,context.selectedSlot);
     }
     

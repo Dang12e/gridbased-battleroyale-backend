@@ -1,5 +1,6 @@
 // shared/input.ts
 import { schema, SchemaType, t } from "@colyseus/schema";
+import { boolean } from "zod";
 
 export const ActionFlag = {
   NONE: 0,
@@ -19,8 +20,6 @@ export const PlayerInput = schema(
   {
     moveX: t.int8().default(0),
     moveY: t.int8().default(0),
-    targetX:t.int32(),
-    targetY:t.int32(),
     selectedSlot: t.uint8().default(0),
     actions: t.uint8(), // 4 flag chỉ cần 1 byte
   },

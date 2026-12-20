@@ -28,6 +28,13 @@ export class Wave extends BaseObject<WaveData> {
 
     this.x += this.data.direction.x;
     this.y += this.data.direction.y;
+    console.log('vfx:wave');
+    blackBoard.broadcast("vfx:wave", {
+      
+      x: this.x,
+      y: this.y,
+      
+    });
     this.distance++;
 
     const cell = blackBoard.map.getCell(this.x, this.y);
@@ -50,15 +57,14 @@ export class Wave extends BaseObject<WaveData> {
     }
   }
 
-  public onDestroyed(_blackBoard: BlackBoard): void {}
+  public onDestroyed(_blackBoard: BlackBoard): void {
+    this.distance=0;
+  }
 
   public onStarted(blackBoard: BlackBoard): void {
     this.isActive = true;
-    blackBoard.broadcast("vfx:wave", {
-      ownerSessionId: this.owner.client.sessionId,
-      x: this.x,
-      y: this.y,
-      direction: this.data.direction,
-    });
+    this.x=this.owner?.gridPos.x+this.data.direction.x;
+    this.y=this.owner?.gridPos.y+this.data.direction.y;
+    
   }
 }

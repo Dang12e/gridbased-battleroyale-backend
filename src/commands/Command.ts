@@ -1,7 +1,4 @@
 import { Client } from "colyseus";
-import { MyRoomState } from "../rooms/schema/MyRoomState.js";
-import { GameMap } from "../roomdata/GameMap.js";
-import { Playerdata } from "../roomdata/Playerdata.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 
 

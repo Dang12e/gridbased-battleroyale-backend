@@ -52,6 +52,12 @@ export class StateMachine{
 
 export abstract class State{
   constructor(public priority: number){}
+  protected normalize(x:number,y:number): {x:number;y:number}
+  {
+    const length=Math.hypot(x,y);
+    if(length===0) return {x:0,y:0};
+    return {x:x/length,y:y/length};
+  }
   public abstract handleTransition(context:Context,stateMachine:StateMachine):void;
   public abstract Update(context:Context,stateMachine: StateMachine,delta:number):void;
   public abstract Enter(context: Context,stateMachine: StateMachine):void;
@@ -64,9 +70,10 @@ export interface Context{
    blackBoard:BlackBoard
    input:PlayerInputType
    selectedSlot:number
-   selectedTarget:Target
+   selectedDir:Target
    selectedItem:ItemState
    timeline:Timeline
+   itemActivated:boolean
 }
 export interface Target{
     x:number;
