@@ -1,6 +1,7 @@
 import { Client } from "colyseus";
 import { BlackBoard } from "../../roomdata/BlackBoard.js";
 import { Player } from "../Player.js";
+import { BaseItemLogic } from "../../items/BaseItemLogic.js";
 
 export abstract class BaseObject<TData>{
  constructor(
@@ -13,6 +14,7 @@ export abstract class BaseObject<TData>{
  public isActive:boolean=false,
  public data?:TData,
  public owner?:Player,
+ public from?:BaseItemLogic,
  
  ){}
  public abstract update(blackBoard:BlackBoard,delta:number):void;

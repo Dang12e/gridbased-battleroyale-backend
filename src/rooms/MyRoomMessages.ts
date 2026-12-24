@@ -1,4 +1,4 @@
-import { validate } from "colyseus";
+import { Client, validate } from "colyseus";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { GlobalMessages } from "./schema/Messageschema.js";
 
@@ -21,5 +21,13 @@ export class MyRoomMessages {
       });
       client.send("pickup_command_queued");
     }),
+    ready:(client:Client)=>
+    {
+      if(client.userData&&!client.userData.ready)
+      {
+        client.userData.ready=true;
+      }
+
+    }
   };
 }

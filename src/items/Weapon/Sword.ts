@@ -13,8 +13,8 @@ export class Sword extends BaseItemLogic{
         const blackBoard=context.blackBoard;
         const manager=blackBoard.activeObjsManager;
        const wave= blackBoard.activeObjsManager.acquireObj<Wave>('wave');
-       const data:WaveData={numberOfHit:1,damage:10,direction:context.selectedDir,hitTimeGap:0.2};
-       manager.spawn<WaveData>(wave,context.playerdata,data,blackBoard);
+       const data:WaveData={numberOfHit:1,damage:30,direction:context.selectedDir,hitTimeGap:0.2,maxDistance:3};
+       manager.spawn<WaveData>(wave,context.playerdata,data,blackBoard,this);
        DurabilityHandler.handleItemDub(item,context.playerdata,context.selectedSlot);
     }
     

@@ -6,7 +6,7 @@ import type { WaveData } from "./Wave.js";
 
 export class ConeWave extends BaseObject<WaveData> {
   private distance = 0;
-  private readonly maxDistance = 3;
+  
 
   
 
@@ -16,7 +16,7 @@ export class ConeWave extends BaseObject<WaveData> {
       if (this.timer > 0) return;
     }
 
-    if (this.distance >= this.maxDistance) {
+    if (this.distance >= this.data.maxDistance) {
       this.isActive = false;
       return;
     }
@@ -31,33 +31,36 @@ export class ConeWave extends BaseObject<WaveData> {
       const cellY = this.y + dx * offset;
       const cell = blackBoard.map.getCell(cellX, cellY);
       if (!cell) continue;
+      blackBoard.broadcast("vfx:wave", {
+    
+      x: cellX,
+      y: cellY,
+      
+    });
 
       for (const playerId of cell.player_id) {
         const player = blackBoard.playersdata[playerId];
         if (player) {
-          DamageApplier.takeDamage(player, this.data.damage, this.data.numberOfHit);
+          DamageApplier.takeDamage(this.owner,player, this.data.damage, this.data.numberOfHit,this.from.id,blackBoard);
         }
       }
     }
 
-    if (this.distance >= this.maxDistance) {
+    if (this.distance >= this.data.maxDistance) {
       this.isActive = false;
     } else {
       this.timer = this.data.hitTimeGap;
     }
   }
 
-  public onDestroyed(_blackBoard: BlackBoard): void {}
+  public onDestroyed(_blackBoard: BlackBoard): void {
+    this.distance=0;
+  }
 
   public onStarted(blackBoard: BlackBoard): void {
     this.isActive = true;
-    this.x=this.owner?.gridPos.x+this.data.direction.x;
-    this.y=this.owner?.gridPos.y+this.data.direction.y;
-    blackBoard.broadcast("vfx:conewave", {
+    this.x=this.owner?.gridPos.x;
+    this.y=this.owner?.gridPos.y;
     
-      x: this.x,
-      y: this.y,
-      
-    });
   }
 }

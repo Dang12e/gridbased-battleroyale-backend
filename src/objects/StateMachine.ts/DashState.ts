@@ -5,6 +5,7 @@ import { PlayerInputType } from "../../rooms/schema/PlayerInput.js";
 import { StaminaSettings } from "../../rooms/schema/PlayerState.js";
 import { ItemCode } from "../../items/ItemLogicRegistery.js";
 import { Player } from "../Player.js";
+import { CollisionLogic } from "../../SimpleCollision/SimpleCollisionLogic.js";
 
 export class DashState extends State{
     public static readonly instance=new DashState(1);
@@ -14,11 +15,12 @@ export class DashState extends State{
     public Update(context: Context, stateMachine: StateMachine, delta: number): void {
         const input=context.input;
         const moveX=input.moveX;
-        
+        const moveY=input.moveY;
         const playerdata=context.playerdata;
-        this.handledir(playerdata.playerstate,moveX);
-        const speed=(DefaultPlayerStats.stats[StatsEnum.speed]+playerdata.playerstate.modifiers[StatsEnum.speed])*speedModifier.dash;
-        this.movePlayer(context,speed,delta,input);
+        const playerstate=playerdata.playerstate;
+        this.handledir(playerstate,moveX);
+        const speed=(DefaultPlayerStats.stats[StatsEnum.speed]+playerstate.modifiers[StatsEnum.speed])*speedModifier.dash;
+        CollisionLogic.movePlayerWithCollisionCheck(moveX,moveY,speed,playerstate,playerdata,context.blackBoard.map,delta);
         context.timer-=delta;
         if(context.timer<=0)
         {

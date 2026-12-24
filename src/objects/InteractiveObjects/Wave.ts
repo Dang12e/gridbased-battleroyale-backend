@@ -8,11 +8,12 @@ export interface WaveData {
   damage: number;
   numberOfHit: number;
   hitTimeGap: number;
+  maxDistance:number;
 }
 
 export class Wave extends BaseObject<WaveData> {
   private distance = 0;
-  private readonly maxDistance = 3;
+ 
 
 
   public update(blackBoard: BlackBoard, delta: number): void {
@@ -21,14 +22,13 @@ export class Wave extends BaseObject<WaveData> {
       if (this.timer > 0) return;
     }
 
-    if (this.distance >= this.maxDistance) {
+    if (this.distance >= this.data.maxDistance) {
       this.isActive = false;
       return;
     }
 
     this.x += this.data.direction.x;
     this.y += this.data.direction.y;
-    console.log('vfx:wave');
     blackBoard.broadcast("vfx:wave", {
       
       x: this.x,
@@ -46,11 +46,11 @@ export class Wave extends BaseObject<WaveData> {
     for (const playerId of cell.player_id) {
       const player = blackBoard.playersdata[playerId];
       if (player) {
-        DamageApplier.takeDamage(player, this.data.damage, this.data.numberOfHit);
+        DamageApplier.takeDamage(this.owner,player, this.data.damage, this.data.numberOfHit,this.from.id,blackBoard);
       }
     }
 
-    if (this.distance >= this.maxDistance) {
+    if (this.distance >= this.data.maxDistance) {
       this.isActive = false;
     } else {
       this.timer = this.data.hitTimeGap;
@@ -63,8 +63,8 @@ export class Wave extends BaseObject<WaveData> {
 
   public onStarted(blackBoard: BlackBoard): void {
     this.isActive = true;
-    this.x=this.owner?.gridPos.x+this.data.direction.x;
-    this.y=this.owner?.gridPos.y+this.data.direction.y;
+    this.x=this.owner?.gridPos.x;
+    this.y=this.owner?.gridPos.y;
     
   }
 }
