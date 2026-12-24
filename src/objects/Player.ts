@@ -8,6 +8,7 @@ import { BlackBoard } from "../roomdata/BlackBoard.js";
 import { Context, StateMachine } from "./StateMachine.ts/StateMachine.js";
 import { IdleState } from "./StateMachine.ts/IdleState.js";
 import { MyRoom } from "../rooms/MyRoom.js";
+import { DeathState } from "./StateMachine.ts/DeathState.js";
 
 
 type PlayerInputStream = ReturnType<MyRoom["inputs"]["get"]>;
@@ -90,6 +91,10 @@ export class Player {
             this.stateMachine=new StateMachine(idleState,idleState,context);
         }
         return this.stateMachine;
+    }
+    public onEliminated()
+    {
+        this.stateMachine.changeState(DeathState.instance);
     }
 }
 

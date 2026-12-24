@@ -8,7 +8,9 @@ export class Cell {
     public player_id: number[] = [],
     public itemIds: string[] = []
    
-  ) {}
+  ) {
+    
+  }
 
   removePlayerById(id: number): boolean {
     const index = this.player_id.indexOf(id);

@@ -5,6 +5,7 @@ import { ConeWave } from "./ConeWave.js";
 import { Wave } from "./Wave.js";
 import { Player } from "../Player.js";
 import { da } from "zod/locales";
+import { BaseItemLogic } from "../../items/BaseItemLogic.js";
 
 // Định nghĩa kiểu dữ liệu để map key an toàn (có gợi ý code khi gọi hàm)
 export type ObjTypeKey = 'wave' | 'coneWave';
@@ -37,13 +38,13 @@ export class ActiveObjsManager {
         }
     }
 
-    public spawn<TData>(object: BaseObject<any>,playerdata:Player,data:TData,blackBoard:BlackBoard): void {
+    public spawn<TData>(object: BaseObject<any>,playerdata:Player,data:TData,blackBoard:BlackBoard,from:BaseItemLogic): void {
         object.setData(data);
         object.setOwner(playerdata);
         object.isActive = true;
         this.activatedObjects.push(object);
-        console.log('spawn obj '+ object.typeKey)
         object.onStarted(blackBoard);
+        object.from=from;
     }
 
     public removeAt(index: number): void {

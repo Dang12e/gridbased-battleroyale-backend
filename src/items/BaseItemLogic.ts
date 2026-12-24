@@ -2,7 +2,7 @@ import { InventoryEnum } from "../Enums/InventoryEnum.js";
 import { DLEventEnum } from "../Enums/DLEventEnum.js";
 import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
-import { Player } from "../objects/Player.js";
+import { Player, PlayerAttributes } from "../objects/Player.js";
 import { Context, StateMachine } from "../objects/StateMachine.ts/StateMachine.js";
 
 export abstract class BaseItemLogic{
@@ -22,14 +22,14 @@ export abstract class BaseItemLogic{
    public abstract onBroken(playerdata:Player,item:ItemState):void;
    public abstract onDrop(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
    public abstract onPickup(playerdata:Player,blackBoard:BlackBoard,index:InventoryEnum):void;
-   protected unsubEvent(dlevent:number)
+   protected unsubEvent(attributes:PlayerAttributes)
    {
-      dlevent=-1;
+      attributes.dlEvent-1;
 
    }
-   protected subEvent(dlevent:number)
+   protected subEvent(attributes:PlayerAttributes)
    {
-      dlevent=this.durabilityLossEvent;
+      attributes.dlEvent=this.durabilityLossEvent;
    }
    public static toInventory(item:ItemState,playerdata:Player,index:InventoryEnum,blackBoard:BlackBoard)
    {
@@ -63,9 +63,28 @@ export abstract class BaseItemLogic{
       itemslot.assign(nullitem);
 
    }
+   protected submodifier(modifiers:StatModifier[],playermodifiers:number[])
+   {
+      modifiers.forEach((m,index)=>
+      {
+         playermodifiers[index]=m.value;
+      })
+
+   }
+   protected unsubmodifier(modifiers:StatModifier[],playermodifiers:number[])
+   {
+      modifiers.forEach((m,index)=>
+      {
+         playermodifiers[index]=0;
+      })
+   }
 
    
   
+}
+export interface StatModifier{
+   statsIndex:number
+   value:number
 }
 
 export interface Timeline

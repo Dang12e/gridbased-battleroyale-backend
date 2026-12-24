@@ -1,3 +1,4 @@
+import { CollisionGrid } from "../mapCollisionData/CollisionGrid.js";
 import { Cell } from "../objects/Cell.js";
 import { Player } from "../objects/Player.js";
 
@@ -9,18 +10,20 @@ export class GameMap {
     public heightBound:number;
     public cellsize:number;
 
-    constructor(width: number, height: number,cellsize:number=32) {
-        this.width = width;
-        this.height = height;
+    constructor(collisionGrid:CollisionGrid,cellsize:number=16) {
+        if(!collisionGrid) throw Error('[GameMap] collisiongrid in constructor is null(check the blackboard)');
+        this.width = collisionGrid.width;
+        this.height = collisionGrid.height;
         this.grid = [];
         this.cellsize=cellsize;
-        this.widthBound=width*cellsize;
-        this.heightBound=height*cellsize;
+        this.widthBound=collisionGrid.width*cellsize;
+        this.heightBound=collisionGrid.height*cellsize;
 
-        for (let y = 0; y < height; y++) {
+        for (let y = 0; y < collisionGrid.height; y++) {
             this.grid[y] = [];
-            for (let x = 0; x < width; x++) {
-                this.grid[y][x] = new Cell(y,x);
+            for (let x = 0; x < collisionGrid.width; x++) {
+                this.grid[y][x] = new Cell(y,x,!collisionGrid.grid[y][x]);
+                
             }
         }
     }

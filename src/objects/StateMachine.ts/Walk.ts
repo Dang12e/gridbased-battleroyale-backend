@@ -10,6 +10,7 @@ import { Run } from "./Run.js";
 import { DashState } from "./DashState.js";
 import { ItemCode } from "../../items/ItemLogicRegistery.js";
 import { Player } from "../Player.js";
+import { CollisionLogic } from "../../SimpleCollision/SimpleCollisionLogic.js";
 
 interface Position {
     x: number;
@@ -57,9 +58,10 @@ export class Walk extends State {
      this.handledir(context.playerdata.playerstate,x);
      this.checkMovementInput(x,y,stateMachine);
      const playerdata=context.playerdata;
+     const playerstate=playerdata.playerstate;
      this.handleStamina(playerdata,delta);
-     const speed=DefaultPlayerStats.stats[StatsEnum.speed]+playerdata.playerstate.modifiers[StatsEnum.speed];
-     this.movePlayer(context,speed,delta,input);
+     const speed=DefaultPlayerStats.stats[StatsEnum.speed]+playerstate.modifiers[StatsEnum.speed];
+     CollisionLogic.movePlayerWithCollisionCheck(x,y,speed,playerstate,playerdata,context.blackBoard.map,delta);
     }
 
     public Enter(context: Context, _stateMachine: StateMachine): void {
@@ -73,16 +75,7 @@ export class Walk extends State {
     public Exit(context: Context, _stateMachine: StateMachine): void {
         
     }
-    private movePlayer(context: Context, speed:number, delta:number,input:PlayerInputType)
-    {
-        const player = context.playerdata.playerstate;
-        const fromX = player.x;
-        const fromY = player.y;
-        const direction=this.normalize(input.moveX,input.moveY);
-        player.x += direction.x*speed*delta;
-        player.y += direction.y*speed*delta;
-        context.blackBoard.map.updatePlayerCell(context.playerdata, fromX, fromY, player.x, player.y);
-    }
+   
     private handledir(playerstate:PlayerState,moveX:number)
     {
         if(moveX>0) playerstate.dir=false;
