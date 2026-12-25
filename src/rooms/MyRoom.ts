@@ -18,6 +18,7 @@ import { Countdown } from "../GameState/Countdown.js";
 import { Playing } from "../GameState/Playing.js";
 import { WaitingClients } from "../GameState/WaitingClients.js";
 import { EndGame } from "../GameState/EndGame.js";
+import { SafeZoneLogic } from "../objects/Safezone/Safezonelogic.js";
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
