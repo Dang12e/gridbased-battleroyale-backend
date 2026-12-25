@@ -9,8 +9,9 @@ import { collisionCache } from "../mapCollisionData/CollisionGrid.js";
 import { MyRoom } from "../rooms/MyRoom.js";
 import { SafeZone } from "../rooms/schema/SafeZone.js";
 import { SafeZoneLogic } from "../objects/Safezone/Safezonelogic.js";
-import { MatchRecord } from "../MatchDataRecord/MatchRecord.js";
+import { randomUUID } from 'node:crypto';
 import { UniqueIdGenerator } from "../helpers/UniqueIdGenerator.js";
+import { MatchRecorder } from "../MatchDataRecord/MatchRecord.js";
 
 
 export class BlackBoard
@@ -28,7 +29,7 @@ export class BlackBoard
     public map:GameMap=new GameMap(collisionCache.get('collision')),
     public playersdata:Array<Player>=new Array<Player>(),
     public winner:Player=null,
-    public matchRecords:MatchRecord=new MatchRecord(UniqueIdGenerator.generate('m'))
+    public matchRecords:MatchRecorder=new MatchRecorder(randomUUID())
     
     )
     {

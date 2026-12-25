@@ -12,16 +12,34 @@ export class DamageApplier{
     if(blackBoard.winner) return;
        const rawdamage=damagepoint*numberofhit;
        const finaldamage=rawdamage-rawdamage*(victim.playerstate.modifiers[StatsEnum.armor]+DefaultPlayerStats.stats[StatsEnum.armor]);
-       console.log('modifier: '+victim.playerstate.modifiers[StatsEnum.armor]+" "+'final: '+finaldamage);
        const playerstate=victim.playerstate;
        playerstate.hp-=finaldamage;
        DurabilityHandler.handleGearDurability(DLEventEnum.onHit,victim);
+       const match_records=blackBoard.matchRecords;
+        const record= match_records.getRecord(player.Id);
+        if(record)
+        {
+            record.damage+=finaldamage;
+        }
        if(playerstate.hp<=0)
        {
         victim.onEliminated();
         blackBoard.room.state.alive--;
         this.checkWinCondition(blackBoard);
-        blackBoard.broadcast('eliminate',{player:player.playerstate.name,victim:playerstate.name,by:from})
+        blackBoard.broadcast('eliminate',{player:player.playerstate.name,victim:playerstate.name,by:from}
+        );
+        
+        if(record)
+        {
+            record.kills++;
+
+        }
+        const victim_record=match_records.getRecord(victim.Id);
+        if(victim_record)
+        {
+            victim_record.placement=blackBoard.room.state.alive+1;
+        }
+
        }
     
             
@@ -35,7 +53,13 @@ export class DamageApplier{
         playerdata.onEliminated();
         blackBoard.room.state.alive--;
         this.checkWinCondition(blackBoard);
-        blackBoard.broadcast('eliminate',{player:playerdata.playerstate.name,victim:playerstate.name,by:'the zone'})
+        blackBoard.broadcast('eliminate',{player:playerdata.playerstate.name,victim:playerstate.name,by:'the zone'});
+        const match_records=blackBoard.matchRecords;
+         const victim_record=match_records.getRecord(playerdata.Id);
+        if(victim_record)
+        {
+            victim_record.placement=blackBoard.room.state.alive+1;
+        }
        }
     }
     private static checkWinCondition(blackBoard:BlackBoard)
@@ -50,6 +74,13 @@ export class DamageApplier{
             {
                 if(p.playerstate.state!=StateCode.death)
                 {
+                    const match_records=blackBoard.matchRecords;
+                    const record= match_records.getRecord(p.Id);
+                    if(record)
+                     {
+                      record.isWinner=true;
+                      record.placement=1;
+                     }
                     blackBoard.winner=p;
                     p.client.send('victory');
                     break;

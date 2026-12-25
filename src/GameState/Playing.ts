@@ -21,8 +21,9 @@ export class Playing extends GameState{
         })
         this.blackBoard.activeObjsManager.update(this.blackBoard,delta);
         this.blackBoard.safeZone.update(delta);
-       if(this.blackBoard.winner)
+       if(this.blackBoard.winner||this.blackBoard.room.state.alive<=1)
        {
+        console.log('endgame');
         this.statemachine.change(GameStateCode.GAME_END);
        }
 

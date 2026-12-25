@@ -9,10 +9,10 @@ export class Matchmaking extends GameState{
         statemachine:GameStatemachine,
         statecode:number,
         blackBoard:BlackBoard,
-        private readonly MAX_PLAYER:number,
+        private readonly MAX_PLAYER:number=4,
         private readonly MIN_PLAYER:number=1,
         private readonly MATCHING_TIMEOUT:number=60,
-        private readonly FINALIZING_TIME:number=5,
+        private readonly FINALIZING_TIME:number=10,
         private numberofConnection:number=0,
         private timer:number=0)
         {

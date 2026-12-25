@@ -22,11 +22,12 @@ export class DeathState extends State {
         const inventory=context.playerdata.attributes.inventory;
         inventory.forEach((item,index)=>
         {
-            if(item!=nullItemState&&item.itemId)
+            if(item!=nullItemState&&item.itemId&&item.itemId!='none')
             {
                 BaseItemLogic.drop(index,context.playerdata,context.blackBoard);
             }
-        })
+        });
+        
         
     }
 

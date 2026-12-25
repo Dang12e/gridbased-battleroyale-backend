@@ -1,8 +1,8 @@
-import { Room, Client, CloseCode, InputAPI } from "colyseus";
+import { Room, Client, CloseCode } from "colyseus";
 import { GameStateCode, MyRoomState } from "./schema/MyRoomState.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState } from "./schema/ItemState.js";
-import { PlayerState, StateCode } from "./schema/PlayerState.js";
+import { PlayerState } from "./schema/PlayerState.js";
 import { InventoryEnum } from "../Enums/InventoryEnum.js";
 
 import { BlackBoard } from "../roomdata/BlackBoard.js";
@@ -10,13 +10,15 @@ import { SERVER_TICK_INTERVAL_MS } from "../roomdata/GameTiming.js";
 import { MyRoomMessages } from "./MyRoomMessages.js";
 import { PlayerInput, PlayerInputType, VALID_ACTION_MASK } from "./schema/PlayerInput.js";
 import { SafeZone } from "./schema/SafeZone.js";
-import { GameStatemachine } from "../game-phases-manager/GameStatemachine.js";
-import { Loading } from "../game-phases-manager/Loading.js";
-import { Matchmaking } from "../game-phases-manager/Matchmaking.js";
+import { GameStatemachine } from "../GameState/GameStatemachine.js";
+import { Loading } from "../GameState/Loading.js";
+import { Matchmaking } from "../GameState/Matchmaking.js";
+
+import { Countdown } from "../GameState/Countdown.js";
+import { Playing } from "../GameState/Playing.js";
+import { WaitingClients } from "../GameState/WaitingClients.js";
+import { EndGame } from "../GameState/EndGame.js";
 import { SafeZoneLogic } from "../objects/Safezone/Safezonelogic.js";
-import { Countdown } from "../game-phases-manager/Countdown.js";
-import { Playing } from "../game-phases-manager/Playing.js";
-import { WaitingClients } from "../game-phases-manager/WaitingClients.js";
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
@@ -79,8 +81,10 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
       this.maxClients,
     );
     const countdown =new Countdown(this.gameStatemachine,GameStateCode.COUNT_DOWN,this.blackBoard,5);
-    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,true);
+    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,false);
     const waitingClients=new WaitingClients(this.gameStatemachine,GameStateCode.WAITING_CLIENT,this.blackBoard,1);
+    const endgame=new EndGame(this.gameStatemachine,GameStateCode.GAME_END,this.blackBoard);
+    this.gameStatemachine.register(GameStateCode.GAME_END,endgame);
     this.gameStatemachine.register(GameStateCode.WAITING_CLIENT,waitingClients);
     this.gameStatemachine.register(GameStateCode.PLAYING,playing);
     this.gameStatemachine.register(GameStateCode.COUNT_DOWN,countdown);
