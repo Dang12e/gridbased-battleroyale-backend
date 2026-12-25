@@ -9,6 +9,8 @@ import { StateCode } from "../rooms/schema/PlayerState.js";
 import { GameStateCode } from "../rooms/schema/MyRoomState.js";
 import { Cell } from "../objects/Cell.js";
 
+import { UniqueIdGenerator } from "../helpers/UniqueIdGenerator.js";
+
 export class Loading extends GameState {
     private loaded = false;
    
@@ -89,6 +91,8 @@ export class Loading extends GameState {
             y: spawnCell.row,
         };
         player.instantiate(this.blackBoard.playersdata, this.blackBoard.players, client);
+        this.blackBoard.matchRecords.createRecord(Math.floor(Math.random()*100000),UniqueIdGenerator.generate('player'));
+        
         spawnCell.player_id.push(player.Id);
         this.blackBoard.room.state.alive++;
     }
