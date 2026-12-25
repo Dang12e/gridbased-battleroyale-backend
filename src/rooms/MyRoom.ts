@@ -10,13 +10,13 @@ import { SERVER_TICK_INTERVAL_MS } from "../roomdata/GameTiming.js";
 import { MyRoomMessages } from "./MyRoomMessages.js";
 import { PlayerInput, PlayerInputType, VALID_ACTION_MASK } from "./schema/PlayerInput.js";
 import { SafeZone } from "./schema/SafeZone.js";
-import { GameStatemachine } from "../game-phases-manager/GameStatemachine.js";
-import { Loading } from "../game-phases-manager/Loading.js";
-import { Matchmaking } from "../game-phases-manager/Matchmaking.js";
+import { GameStatemachine } from "../GameState/GameStatemachine.js";
+import { Loading } from "../GameState/Loading.js";
+import { Matchmaking } from "../GameState/Matchmaking.js";
 import { SafeZoneLogic } from "../objects/Safezone/Safezonelogic.js";
-import { Countdown } from "../game-phases-manager/Countdown.js";
-import { Playing } from "../game-phases-manager/Playing.js";
-import { WaitingClients } from "../game-phases-manager/WaitingClients.js";
+import { Countdown } from "../GameState/Countdown.js";
+import { Playing } from "../GameState/Playing.js";
+import { WaitingClients } from "../GameState/WaitingClients.js";
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
