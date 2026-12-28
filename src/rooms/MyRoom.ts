@@ -1,4 +1,4 @@
-import { Room, Client, CloseCode } from "colyseus";
+import { Room, Client, CloseCode, ServerError } from "colyseus";
 import { GameStateCode, MyRoomState } from "./schema/MyRoomState.js";
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState } from "./schema/ItemState.js";
@@ -18,7 +18,15 @@ import { Countdown } from "../GameState/Countdown.js";
 import { Playing } from "../GameState/Playing.js";
 import { WaitingClients } from "../GameState/WaitingClients.js";
 import { EndGame } from "../GameState/EndGame.js";
-import { SafeZoneLogic } from "../objects/Safezone/Safezonelogic.js";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { redis } from "../redis/redis.js";
+
+
+interface TicketPayload extends JwtPayload {
+  id: string;
+  fullname: string;
+  expiresIn:number
+}
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
@@ -57,6 +65,39 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
   
 
   messages = new MyRoomMessages(() => this.blackBoard).messages;
+
+  async onAuth(client: Client, options: any, context: any) {
+  const token = context?.token || options?.token;
+  if (!token) {
+    throw new ServerError(401, "Thiếu auth token");
+  }
+
+  let payload: { id: string; fullname: string };
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_TICKET_SECRET!);
+    payload = decoded as { id: string; fullname: string };
+  } catch {
+    throw new ServerError(401, "Token không hợp lệ hoặc đã hết hạn");
+  }
+
+  const key = `lock:user:${payload.id}`;
+  const lockValue = `${this.roomId}:${client.sessionId}`;
+
+  const acquired = await redis.set(key, lockValue, "EX", 30, "NX");
+  if (!acquired) {
+    throw new ServerError(409, "Account is already in another room");
+  }
+
+  const authData = {
+    id: payload.id,
+    fullname: payload.fullname,
+    lockKey: key,
+    lockValue,
+  };
+
+
+  return authData;
+}
 
   onCreate(options: any) {
     
@@ -100,22 +141,23 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
     this.gameStatemachine.update(delta);
   }
 
-  onJoin(client: Client, options: any) {
-    client.userData = { ready: false };
+  onJoin(client: Client, options: any,auth?: TicketPayload) {
+    const { id, fullname } = auth;
+    
+    client.userData = { ready: false,id:id,fullname:fullname };
+    console.log(`Client ${client.sessionId} joined with id: ${id}, fullname: ${fullname}`);
     client.send("welcome", { message: "Chào mừng bạn vào game!" });
   }
 
-  onLeave(client: Client, code: CloseCode) {
+  async onLeave(client: Client, code: CloseCode) {
     
-    console.log(client.sessionId, "left!", code);
-    
+    await redis.del(`lock:user:${client.userData.id}`);
+    console.log('unlock '+ client.userData.id);
   }
 
   onDispose() {
-    /**
-     * Called when the room is disposed.
-     */
     console.log("room", this.roomId, "disposing...");
+
   }
 
  
