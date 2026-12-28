@@ -9,7 +9,7 @@ export class DamageApplier{
 
     public static takeDamage(player:Player,victim:Player, damagepoint:number,numberofhit:number,from:string,blackBoard:BlackBoard)
     {
-    if(blackBoard.winner) return;
+    if(blackBoard.winner||victim.playerstate.state==StateCode.death) return;
        const rawdamage=damagepoint*numberofhit;
        const finaldamage=rawdamage-rawdamage*(victim.playerstate.modifiers[StatsEnum.armor]+DefaultPlayerStats.stats[StatsEnum.armor]);
        const playerstate=victim.playerstate;
@@ -45,7 +45,7 @@ export class DamageApplier{
             
     }
     public static takeZoneDamage(playerdata:Player,damagepoint:number,blackBoard:BlackBoard)
-    {   if(blackBoard.winner) return;
+    {   if(blackBoard.winner||playerdata.playerstate.state==StateCode.death) return;
         const playerstate=playerdata.playerstate;
         playerstate.hp-=damagepoint;
         if(playerstate.hp<=0)
@@ -53,7 +53,7 @@ export class DamageApplier{
         playerdata.onEliminated();
         blackBoard.room.state.alive--;
         this.checkWinCondition(blackBoard);
-        blackBoard.broadcast('eliminate',{player:playerdata.playerstate.name,victim:playerstate.name,by:'the zone'});
+        blackBoard.broadcast('eliminate',{player:null,victim:playerstate.name,by:'the zone'});
         const match_records=blackBoard.matchRecords;
          const victim_record=match_records.getRecord(playerdata.Id);
         if(victim_record)
@@ -82,7 +82,7 @@ export class DamageApplier{
                       record.placement=1;
                      }
                     blackBoard.winner=p;
-                    p.client.send('victory');
+                    
                     break;
                 }
             }

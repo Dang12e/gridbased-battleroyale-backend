@@ -91,7 +91,8 @@ export class Loading extends GameState {
             y: spawnCell.row,
         };
         player.instantiate(this.blackBoard.playersdata, this.blackBoard.players, client);
-        this.blackBoard.matchRecords.createRecord(Math.floor(Math.random()*100000),UniqueIdGenerator.generate('player'));
+        console.log(client.userData.fullname);
+        this.blackBoard.matchRecords.createRecord(client.auth.id,client.userData.fullname);
         
         spawnCell.player_id.push(player.Id);
         this.blackBoard.room.state.alive++;

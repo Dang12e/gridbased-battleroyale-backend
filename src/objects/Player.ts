@@ -1,7 +1,7 @@
 import { ArraySchema, MapSchema } from "@colyseus/schema";
 import { ItemState, nullItemState } from "../rooms/schema/ItemState.js";
 import { InventoryEnum } from "../Enums/InventoryEnum.js";
-import { PlayerState } from "../rooms/schema/PlayerState.js";
+import { PlayerState, StateCode } from "../rooms/schema/PlayerState.js";
 import { Client } from "colyseus";
 import { CommandRegistery } from "../commands/CommandRegistery.js";
 import { BlackBoard } from "../roomdata/BlackBoard.js";
@@ -42,10 +42,12 @@ export class Player {
 
 
     public instantiate(playersdata: Array<Player>, players: ArraySchema<PlayerState>, client :Client) {
+        this.playerstate.sessionId=this.client.sessionId;
+        this.playerstate.name=client.userData.fullname;
         playersdata.push(this);
         players.push(this.playerstate);
-        client.userData={slotId: this.Id} satisfies SlotId;
-        this.playerstate.sessionId=this.client.sessionId;
+        client.userData.slotId= this.Id;
+        
     }
 
     public update(blackBoard: BlackBoard,delta:number)
@@ -67,6 +69,7 @@ export class Player {
 
     public pushCommand<TPayload>(command:TempCommand<TPayload>)
     {
+        if(this.playerstate.state!=StateCode.death)
         this.pendingCommand=command;
     }
 

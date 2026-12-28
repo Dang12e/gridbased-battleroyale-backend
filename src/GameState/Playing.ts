@@ -21,10 +21,20 @@ export class Playing extends GameState{
         })
         this.blackBoard.activeObjsManager.update(this.blackBoard,delta);
         this.blackBoard.safeZone.update(delta);
-       if(this.blackBoard.winner||this.blackBoard.room.state.alive<=1)
+       
+        if(this.devMode) return;
+        if(this.blackBoard.room.state.alive<=1)
+        {
+           console.log(this.blackBoard.room.state.alive)
+           const survivor= this.blackBoard.playersdata.find((v)=>v.playerstate.state!=StateCode.death);
+          
+           if(survivor&&!this.blackBoard.winner) this.blackBoard.winner=survivor; 
+        }
+       if(this.blackBoard.winner)
        {
         console.log('endgame');
         this.statemachine.change(GameStateCode.GAME_END);
+        this.blackBoard.winner.client.send('victory');
        }
 
     }
