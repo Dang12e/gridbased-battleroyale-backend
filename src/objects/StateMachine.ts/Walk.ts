@@ -68,7 +68,7 @@ export class Walk extends State {
         
         context.playerdata.playerstate.state=StateCode.walk;
         context.playerdata.playerstate.itemcode=ItemCode.none;
-        context.playerdata.playerstate.stateTimer=0;
+        context.playerdata.playerstate.stateTimer=1.2;
         
     }
 

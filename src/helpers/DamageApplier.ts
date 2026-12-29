@@ -26,7 +26,7 @@ export class DamageApplier{
         victim.onEliminated();
         blackBoard.room.state.alive--;
         this.checkWinCondition(blackBoard);
-        blackBoard.broadcast('eliminate',{player:player.playerstate.name,victim:playerstate.name,by:from}
+        blackBoard.broadcast('eliminate',{playerid:player.playerstate.sessionId,player:player.playerstate.name,victimid:playerstate.sessionId,victim:playerstate.name,by:from}
         );
         
         if(record)
@@ -53,7 +53,7 @@ export class DamageApplier{
         playerdata.onEliminated();
         blackBoard.room.state.alive--;
         this.checkWinCondition(blackBoard);
-        blackBoard.broadcast('eliminate',{player:null,victim:playerstate.name,by:'the zone'});
+        blackBoard.broadcast('eliminate',{playerid:null,player:null,victimid:playerdata.playerstate.sessionId,victim:playerstate.name,by:'the zone'});
         const match_records=blackBoard.matchRecords;
          const victim_record=match_records.getRecord(playerdata.Id);
         if(victim_record)

@@ -56,7 +56,7 @@ export class Run extends State {
     public Enter(context: Context, stateMachine: StateMachine): void {
         context.playerdata.playerstate.state=StateCode.run;
         context.playerdata.playerstate.itemcode=ItemCode.none;
-        context.playerdata.playerstate.stateTimer=0;
+        context.playerdata.playerstate.stateTimer=1.2;
     }
 
     public Exit(context: Context, stateMachine: StateMachine): void {

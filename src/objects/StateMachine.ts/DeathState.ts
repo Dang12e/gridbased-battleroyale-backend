@@ -18,7 +18,7 @@ export class DeathState extends State {
         const playerstate=context.playerdata.playerstate;
         playerstate.state=StateCode.death;
         playerstate.itemcode=ItemCode.none;
-        playerstate.stateTimer=0;
+        playerstate.stateTimer=1.2;
         const inventory=context.playerdata.attributes.inventory;
         inventory.forEach((item,index)=>
         {
