@@ -64,7 +64,7 @@ export class UsteItemState extends State {
         playerdata.playerstate.state=StateCode.useItem;
         playerdata.playerstate.itemcode=item.code;
         playerdata.playerstate.stateTimer=itemLogic.timeLine.end;
-        
+       
     }
 
     public Exit(context: Context, stateMachine: StateMachine): void {

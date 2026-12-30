@@ -99,6 +99,10 @@ export class Player {
     {
         this.stateMachine.changeState(DeathState.instance);
     }
+    public rebindConnection(client: Client, inputStream: PlayerInputStream) {
+    this.client = client;
+    this.inputStream = inputStream;
+  }
 }
 
 export interface PlayerAttributes {

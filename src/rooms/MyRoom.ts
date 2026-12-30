@@ -20,6 +20,7 @@ import { WaitingClients } from "../GameState/WaitingClients.js";
 import { EndGame } from "../GameState/EndGame.js";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { redis } from "../redis/redis.js";
+import { RedisPlayerIdGuard } from "../helpers/RedisPlayerIdGuard.js";
 
 
 interface TicketPayload extends JwtPayload {
@@ -43,6 +44,7 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
   
   private blackBoard: BlackBoard;
   private gameStatemachine: GameStatemachine;
+  private readonly playerIdGuard = new RedisPlayerIdGuard(redis);
 
 
  inputs = this.defineInput(PlayerInput, {
@@ -82,11 +84,12 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
 
   const key = `lock:user:${payload.id}`;
   const lockValue = `${this.roomId}:${client.sessionId}`;
-
-  const acquired = await redis.set(key, lockValue, "EX", 30, "NX");
+  const lockTimeout = parseInt(process.env.LOCKTIMEOUT || "600", 10);
+  const acquired = await redis.set(key, lockValue, "EX", lockTimeout, "NX");
   if (!acquired) {
     throw new ServerError(409, "Account is already in another room");
   }
+  this.playerIdGuard.track(payload.id, lockValue);
 
   const authData = {
     id: payload.id,
@@ -120,9 +123,12 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
       GameStateCode.MATCH_MAKING,
       this.blackBoard,
       this.maxClients,
+      2
     );
     const countdown =new Countdown(this.gameStatemachine,GameStateCode.COUNT_DOWN,this.blackBoard,5);
-    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,false);
+    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,false
+
+    );
     const waitingClients=new WaitingClients(this.gameStatemachine,GameStateCode.WAITING_CLIENT,this.blackBoard,1);
     const endgame=new EndGame(this.gameStatemachine,GameStateCode.GAME_END,this.blackBoard);
     this.gameStatemachine.register(GameStateCode.GAME_END,endgame);
@@ -140,7 +146,15 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
   update(delta:number){
     this.gameStatemachine.update(delta);
   }
+  onDrop(client: Client, code?: number) {
+  const consented = code === CloseCode.CONSENTED; 
 
+  if (!consented) {
+    this.allowReconnection(client, 120);
+  }
+
+  
+}
   onJoin(client: Client, options: any,auth?: TicketPayload) {
     const { id, fullname } = auth;
     
@@ -149,15 +163,25 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
     client.send("welcome", { message: "Chào mừng bạn vào game!" });
   }
 
+onReconnect(client: Client) {
+  const player = this.blackBoard.playersdata.find(p => p.client.sessionId === client.sessionId);
+  if (!player) return;
+
+  const newInputStream = this.inputs.get(client.sessionId);
+  if (!newInputStream) return;
+
+  player.rebindConnection(client, newInputStream);
+}
+
   async onLeave(client: Client, code: CloseCode) {
     
-    await redis.del(`lock:user:${client.userData.id}`);
-    console.log('unlock '+ client.userData.id);
+    await this.playerIdGuard.release(client.userData.id);
+    console.log("unlock " + client.userData.id);
   }
 
-  onDispose() {
+  async onDispose() {
     console.log("room", this.roomId, "disposing...");
-
+    await this.playerIdGuard.dispose();
   }
 
  
