@@ -31,7 +31,7 @@ interface TicketPayload extends JwtPayload {
 
 export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> {
   testitemid:number;
-  maxClients = 10;
+  maxClients = 4;
   state = new MyRoomState({
     alive:0,
     playernumber:0,
@@ -123,10 +123,10 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
       GameStateCode.MATCH_MAKING,
       this.blackBoard,
       this.maxClients,
-      1
+      2
     );
     const countdown =new Countdown(this.gameStatemachine,GameStateCode.COUNT_DOWN,this.blackBoard,5);
-    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,true
+    const playing =new Playing(this.gameStatemachine,GameStateCode.PLAYING,this.blackBoard,false
 
     );
     const waitingClients=new WaitingClients(this.gameStatemachine,GameStateCode.WAITING_CLIENT,this.blackBoard,1);
@@ -146,7 +146,15 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
   update(delta:number){
     this.gameStatemachine.update(delta);
   }
+  onDrop(client: Client, code?: number) {
+  const consented = code === CloseCode.CONSENTED; 
 
+  if (!consented) {
+    this.allowReconnection(client, 120);
+  }
+
+  
+}
   onJoin(client: Client, options: any,auth?: TicketPayload) {
     const { id, fullname } = auth;
     
@@ -154,6 +162,16 @@ export class MyRoom extends Room<{ state: MyRoomState ,input: PlayerInputType}> 
     console.log(`Client ${client.sessionId} joined with id: ${id}, fullname: ${fullname}`);
     client.send("welcome", { message: "Chào mừng bạn vào game!" });
   }
+
+onReconnect(client: Client) {
+  const player = this.blackBoard.playersdata.find(p => p.client.sessionId === client.sessionId);
+  if (!player) return;
+
+  const newInputStream = this.inputs.get(client.sessionId);
+  if (!newInputStream) return;
+
+  player.rebindConnection(client, newInputStream);
+}
 
   async onLeave(client: Client, code: CloseCode) {
     
